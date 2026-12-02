@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #c27f46;
+    --ko: #f2f0ed;       /* 한글 색 */
+    --en: #333231;       /* 영어 색 */
+  }
+  body { margin: 0; }
+  .banner {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 2000px;
+    aspect-ratio: 1600 / 630;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4cqw;
+    box-sizing: border-box;
+    font-family: 'Jua', sans-serif;
+  }
+  .banner > img {
+    height: 95%;
+    width: 22cqw;
+    object-fit: contain;
+    border-radius: 2cqw;
+  }
+  .title { text-align: center; line-height: 1.1; }
+  .ko { font-size: 9cqw; color: var(--ko); }
+  .en { font-size: 5cqw; letter-spacing: 0.6cqw; color: var(--en); }
+  .title .sub-img {
+    display: block;
+    height: 12cqw;
+    margin: 1.5cqw auto 0;
+    object-fit: contain;
+  }
+.cats {
+  display: flex;
+  justify-content: center;
+  gap: 1cqw;
+  margin-top: 1.5cqw;
+}
+.cats img {
+  height: 12cqw;
+  object-fit: contain;
+}
+</style>
+</head>
+<body>
+  <div class="banner">
+    <img src="https://soosooland.com/omok/omoklove2.jpeg" alt="">
+    <div class="title">
+      <div class="ko">오목 komoku</div>
+      <div class="en">Five in a row</div>
+    <div class="cats">
+  <img src="https://soosooland.com/omok/omokcat.png" alt="">
+  <img src="https://soosooland.com/omok/omokcat.png" alt="">
+  <img src="https://soosooland.com/omok/omokcat.png" alt="">
+  <img src="https://soosooland.com/omok/omokcat.png" alt="">
+</div></div>
+    <img src="https://soosooland.com/omok/omoklove3.png" alt="">
+  </div>
+<input type="file" id="pick" accept="image/*">
+
+<button id="save">PNG 만들기</button>
+<div id="result"></div>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+<script>
+async function toDataURL(src) {
+  const res = await fetch(src, { cache: 'no-cache' });
+  const blob = await res.blob();
+  return new Promise(r => {
+    const fr = new FileReader();
+    fr.onload = () => r(fr.result);
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function getFontCSS() {
+  const css = await (await fetch(
+    'https://fonts.googleapis.com/css2?family=Jua&display=swap'
+  )).text();
+  const urls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]);
+  let out = css;
+  for (const u of urls) {
+    out = out.split(u).join(await toDataURL(u));
+  }
+  return out;
+}
+
+document.getElementById('save').onclick = async () => {
+  const node = document.querySelector('.banner');
+  try {
+    await document.fonts.ready;
+    await new Promise(r => setTimeout(r, 300));
+
+    const fontEmbedCSS = await getFontCSS();
+    const opts = {
+      pixelRatio: 1200 / node.offsetWidth,
+      fontEmbedCSS: fontEmbedCSS
+    };
+
+    await htmlToImage.toPng(node, opts); // 연습용 (결과는 버림)
+    const url = await htmlToImage.toPng(node, opts); // 진짜 결과
+
+    document.getElementById('result').innerHTML =
+      '<p>그림을 꾹 눌러서 "사진에 추가"를 선택하세요</p><img src="' + url + '" style="width:100%;max-width:1200px">';
+  } catch (e) {
+    alert('오류: ' + (e && e.message ? e.message : e));
+  }
+};
+
+document.getElementById('pick').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  document.querySelectorAll('.cats img').forEach(img => img.src = url);
+};
+
+</script>
+</body>
+</html>
