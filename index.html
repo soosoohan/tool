@@ -1,149 +1,256 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head> 
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<head>
+    <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>스토리지 | 수수랜드 Soosooland</title>
-<script>
-  if (window.top !== window.self) {
-    window.top.location = "https://soosooland.com";
-  }
-  console.log("© 2026 Soosooland by 한수수. All rights reserved.");
-  console.log("https://soosooland.com");
-</script> 
+    <title>워드풀 툴</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap');
 
-<style>
- * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
- } 
-body {
-    font-family: 'Noto Sans KR', sans-serif;
-    background-color: #FFF2EB; /* 전체 배경: 피치 크림톤 */
-    margin: 0;
-    padding: 20px;
-    text-align: center;
-    color: #7A2E2E; /* 기본 텍스트: 부드러운 브라운 */
-  }
-
-
-
-.row-container {
-display: flex;
-justify-content: center;
-align-items: flex-start;
-gap: 60px;
-max-width: 800px;
-margin: 0 auto;
-flex-wrap: wrap;
-}
-
-.column {
-flex: 1 1 300px;
-}
-
-.column h2 {
-color: #FF9494;
-margin-bottom: 10px;
-border-bottom: 2px solid #FF9494;
-padding-bottom: 5px;
-font-size: 1.3em;
-}
-
-.btn-list {
-display: flex;
-flex-direction: column;
-gap: 10px;
-align-items: stretch;
-}
-
-.btn-list button {
-padding: 10px;
-font-size: 15px;
-border: none;
-border-radius: 8px;
-background-color: #FFD6BA; /* 버튼 기본색: 살구톤 */
-color: #7A2E2E;
-cursor: pointer;
-transition: background-color 0.3s, color 0.3s;
-}
-
-.btn-list button:hover {
-background-color: #FF9494;
-color: white;
-}
-   footer {
-text-align: center;
-color: #7A2E2E;
-font-size: 0.8rem;
-margin-top: 30px;
-}
-
-@media (max-width: 650px) {
-
-    .row-container {
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        gap: 60px;
-        max-width: 800px;
-        margin: 0 auto;
-        flex-wrap: wrap;
-    }
-    
-
-.column {
-        flex: 1 1 300px;
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
     }
 
-.column h2 {
-        color: #FF9494;
-        margin-bottom: 10px;
-        border-bottom: 2px solid #FF9494;
-        padding-bottom: 5px;
-        font-size: 1.3em;
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #209087;
+        margin: 0;
+        padding: 20px;
+        color: #fff;
+        text-align: center;
+    }
+    .back-button { position: fixed;  top: max(48px, env(safe-area-inset-top) + 20px);  left: 22px;  width: 44px; height: 44px; padding: 0; background: transparent; order: none; border-radius: 22%; cursor: pointer; z-index: 100; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+
+    .container {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 40px 30px;
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        text-align: center;
+        max-width: 390px;
+        width: 100%;
+        backdrop-filter: blur(10px);
+        margin: 20px auto;
     }
 
-.btn-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        align-items: stretch;
+    .title {
+        font-size: 2.2rem;
+        font-weight: bold;
+        color: #f0e68c;
+        
     }
 
-.btn-list button {
-        padding: 10px;
-        font-size: 15px;
-        border: none;
+    .page {
+        display: none;
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .page.active {
+        display: block;
+    }
+
+    .subtitle {
+        font-size: 1.1rem;
+        color: #ddd;
+        margin-bottom: 25px;
+    }
+
+    .game-rules {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 15px;
+        margin: 20px 0;
         border-radius: 8px;
-        background-color: #FFD6BA;
-        color: #7A2E2E;
-        cursor: pointer;
-        transition: background-color 0.3s, color 0.3s;
+        text-align: left;
+        color: #eee;
+        font-size: 0.95rem;
     }
 
-.btn-list button:hover {
-        background-color: #FF9494;
+    .rule-title {
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #ffec8b;
+    }
+
+    .input-label {
+        display: block;
+        text-align: left;
+        margin-bottom: 6px;
+        font-weight: bold;
+        color: #fcefa9;
+    }
+
+    .input-section {
+        margin-bottom: 20px;
+    }
+
+    .name-input {
+        width: 100%;
+        padding: 12px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.2);
         color: white;
     }
-}
-  @media (max-width: 480px) {  
-.back-button { width: 40px;height: 40px;}
-body { padding: 10px; }
+
+    .name-input::placeholder {
+        color: #ccc;
+    }
+
+    .name-input:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 0 5px #f0e68c;
+    }
+
+    .button-group {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .mode-button {
+        width: 100%;
+        padding: 14px;
+        font-size: 1.05rem;
+        font-weight: bold;
+        color: #333;
+        background: #fffacd;
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-family: Arial, sans-serif;
+        margin: 10px 0;
+        margin-bottom:10px;    
 }
 
+    .mode-button:hover {
+        background: #ffffe0;
+        transform: translateY(-2px);
+    }
+
+    .mode-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .mode-button:disabled:hover {
+        background: #fffacd;
+        transform: none;
+    }
+
+    .nav-buttons {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .nav-btn {
+        background: rgba(255, 255, 255, 0.95);
+        border: none;
+        padding: 20px;
+        border-radius: 15px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #333;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .nav-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    .nav-btn:active {
+        transform: translateY(0);
+    }
+
+    .nav-btn .icon {
+        font-size: 1.5rem;
+    }
+
+    .games-section {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .game-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 10px;
+        text-align: left;
+    }
+
+    .game-title {
+        font-weight: bold;
+        color: #f0e68c;
+        margin-bottom: 5px;
+        font-size: 1.1rem;
+    }
+
+    .game-description {
+        font-size: 0.9rem;
+        line-height: 1.4;
+        margin-bottom: 10px;
+    }
+
+    .game-button {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        font-weight: bold;
+        color: #333;
+        background: #fffacd;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-family: Arial, sans-serif;
+        
+    }
+
+    .game-button:hover {
+        background: #ffffe0;
+        transform: translateY(-1px);
+    }
+        @media (max-width: 480px) {  
+
+.back-button { top: max(30px, env(safe-area-inset-top) + 10px); left: 10px;  width: 40px; height: 40px; }
+        }
+
 </style>
+
+
 </head>
-<body onload="initLanguage()">
-       
-  <div class="row-container">
-    <div class="column">
-      <h2>도구</h2>
-<div class="btn-list">
-  
+<body>
+<button class="back-button" onclick="location.href='https://soosooland.com/'" aria-label="수수랜드 홈으로">
+<img src="https://soosooland.com/images/home.png" alt="수수랜드 홈"></button>
+
+    <div class="container">
+        <!-- 메인 페이지 -->
+        <div id="main-page" class="page active">
+            <div class="header">
+                <h1 class="title">워드풀 툴</h1>
+                <p class="subtitle"></p>
+            </div>
+<button type="button" class="mode-button" onclick="location.href='bannermaking.html'">    
+배경 그리고 글씨만 넣으면 되는 배너 </button>
 
             <button type="button" class="mode-button" onclick="location.href='tool77.html'">    
 힌트있는 워드풀에서 텍스트 뽑기 </button>
@@ -158,6 +265,8 @@ body { padding: 10px; }
 worpuzzcard</button>
 <button type="button" class="mode-button" onclick="location.href='Tool13.html'">
     워퍼즈 단어 배정 툴</button>
+<button type="button" class="mode-button" onclick="location.href='card.html'">
+                        400*600 카드버튼 만들기 </button>
 <button type="button" class="mode-button" onclick="location.href='haroo.html'">
                         하루모음용 워드풀 만들기 </button>
 <button type="button" class="mode-button" onclick="location.href='school.html'">
@@ -210,6 +319,9 @@ worpuzzcard</button>
 <button type="button" class="mode-button" onclick="location.href='Tool11.html'">
                       글자수별 단어세기
                     </button>
+<button type="button" class="mode-button" onclick="location.href='color.html'">
+                      색상파레트
+                    </button>
 <button type="button" class="mode-button" onclick="location.href='K-game.html'">
                         다음은 K-게임이다!
                     </button>
@@ -219,28 +331,6 @@ worpuzzcard</button>
 <button type="button" class="mode-button" onclick="location.href='color7.html'">
                         일주일 색깔 그래프
                     </button>
-      <button type="button" class="mode-button" onclick="location.href='bannermaking.html'">    
-배경 그리고 글씨만 넣으면 되는 배너 </button>
-
-
-
- </div>
-    </div>
-<div class="column">
-  <h2>이미지 편집</h2>
-  <div class="btn-list">
-<button type="button" class="mode-button" onclick="location.href='color.html'">
-                      색상파레트
-                    </button>
-<button type="button" class="mode-button" onclick="location.href='card.html'">
-                        400*600 카드버튼 만들기 </button>
-
-  </div>
-</div>
-  </div>
-   <footer>
-  <p>© 2026 Han Soosoo. All rights reserved.</p>
-</footer>
-
+         </div>
 </body>
 </html>

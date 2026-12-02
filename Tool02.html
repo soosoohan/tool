@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>줄바꿈을 배열로 변환기</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .example {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>줄바꿈 → 배열 변환기</h1>
+    
+    <div class="example">
+        <strong>예시:</strong><br>
+        입력: <br>
+        사과<br>
+        바나나<br>
+        오렌지<br><br>
+        
+        출력: <br>
+        "사과", "바나나", "오렌지"
+    </div>
+    
+    <h3>줄별로 나뉜 텍스트 입력:</h3>
+    <textarea id="input" placeholder="한 줄씩 입력하세요...
+사과
+바나나
+오렌지"></textarea>
+    
+    <button onclick="convertToArray()">배열로 변환</button>
+    <button onclick="clearAll()">전체 지우기</button>
+    
+    <h3>변환 결과:</h3>
+    <textarea id="output" placeholder="변환된 결과가 여기에 나타납니다..." readonly></textarea>
+    
+    <button onclick="copyResult()">결과 복사</button>
+
+    <script>
+    function convertToArray() {
+        const input = document.getElementById('input').value;
+        
+        // 줄바꿈으로 분리, 앞뒤 공백 제거, 빈 줄 제거
+        let lines = input
+            .split('\n')
+            .map(line => line.trim())
+            .filter(line => line !== '');
+
+        // 중복 제거 (Set 사용)
+        lines = [...new Set(lines)];
+
+        // 가나다/숫자 순 정렬 (로케일 기준)
+        lines.sort((a, b) => a.localeCompare(b, 'ko-KR', {numeric: true}));
+
+        // 각 줄을 따옴표로 감싸고 쉼표로 연결
+        const result = lines.map(line => `"${line}"`).join(', ');
+
+        document.getElementById('output').value = result;
+    }
+    
+    function clearAll() {
+        document.getElementById('input').value = '';
+        document.getElementById('output').value = '';
+    }
+    
+    function copyResult() {
+        const output = document.getElementById('output');
+        output.select();
+        document.execCommand('copy');
+        alert('결과가 복사되었습니다!');
+    }
+</script>
+</body>
+</html>

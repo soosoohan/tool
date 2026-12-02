@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>워드풀 정렬기</title>
+  <style>
+    body { font-family: 'Noto Sans KR', sans-serif; padding: 20px; background: #f8f9fa; }
+    textarea, pre { width: 100%; height: 220px; margin-top: 10px; font-size: 14px; box-sizing: border-box; }
+    pre { white-space: pre-wrap; word-break: break-all; background: #fff; border: 1px solid #ddd; padding: 10px; }
+    button { margin: 8px 4px; padding: 8px 16px; }
+  </style>
+</head>
+<body>
+  <h2>📚 워드풀 가나다순 정리기</h2>
+  <p>기존 워드풀을 붙여넣으세요. 대괄호([ ])가 있어도 없어도, 맨 끝에 쉼표가 남아 있어도 자동으로 정리돼요.</p>
+
+  <textarea id="input" placeholder='{ "text": "예시 문장", "hint": "예시 힌트" },'></textarea>
+  <button onclick="sortWordpool()">가나다순 정렬</button>
+  <button onclick="copyOutput()">복사</button>
+
+  <pre id="output"></pre>
+  <div id="message" style="font-size: 13px; color: green;"></div>
+
+  <script>
+    function sortWordpool() {
+      let raw = document.getElementById("input").value.trim();
+      const msgEl = document.getElementById("message");
+      const outEl = document.getElementById("output");
+      msgEl.style.color = "green";
+      msgEl.textContent = "";
+
+      try {
+        // 대괄호로 감싸져 있지 않으면 자동으로 감싸기
+        if (!raw.startsWith("[")) raw = "[" + raw;
+        if (!raw.endsWith("]")) raw = raw + "]";
+
+        // 마지막 항목 뒤에 남은 쉼표(trailing comma) 제거: , ] -> ]
+        raw = raw.replace(/,\s*\]/g, "]");
+
+        const list = JSON.parse(raw);
+        if (!Array.isArray(list)) throw new Error("배열 형식이 아니에요.");
+
+        list.sort((a, b) => a.text.localeCompare(b.text, 'ko'));
+
+        const output = list.map(item =>
+          `{ "text": "${item.text}", "hint": "${item.hint}" },`
+        ).join("\n");
+
+        outEl.textContent = output;
+        msgEl.textContent = `✅ 총 ${list.length}개 정렬 완료`;
+      } catch (e) {
+        outEl.textContent = "❌ JSON 형식이 올바르지 않아요.\n" + e.message;
+        msgEl.style.color = "red";
+        msgEl.textContent = "형식을 확인해주세요 (예: 콤마 위치, 따옴표 짝).";
+      }
+    }
+
+    function copyOutput() {
+      const text = document.getElementById("output").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById("message").style.color = "green";
+        document.getElementById("message").textContent = "✅ 복사 완료!";
+      });
+    }
+  </script>
+</body>
+</html>

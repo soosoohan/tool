@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>중복 낱말 검사기</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700&display=swap');
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: ‘Nanum Gothic’, sans-serif;
+background: #fdf6ec;
+min-height: 100vh;
+padding: 30px 20px;
+color: #2d2218;
+}
+
+h1 {
+font-family: ‘Nanum Myeongjo’, serif;
+font-size: 1.6rem;
+font-weight: 700;
+text-align: center;
+color: #5c3d1e;
+margin-bottom: 6px;
+letter-spacing: -0.5px;
+}
+
+.subtitle {
+text-align: center;
+font-size: 0.82rem;
+color: #9c7a55;
+margin-bottom: 24px;
+}
+
+.panel {
+background: #fff;
+border-radius: 14px;
+border: 1.5px solid #e8d5bb;
+padding: 20px;
+margin-bottom: 18px;
+box-shadow: 0 2px 12px rgba(92,61,30,0.07);
+}
+
+.panel label {
+display: block;
+font-size: 0.82rem;
+font-weight: 700;
+color: #7a5230;
+margin-bottom: 8px;
+letter-spacing: 0.3px;
+}
+
+textarea {
+width: 100%;
+height: 140px;
+border: 1.5px solid #e0c9a8;
+border-radius: 8px;
+padding: 12px;
+font-family: ‘Nanum Gothic’, sans-serif;
+font-size: 0.92rem;
+color: #2d2218;
+background: #fffdf9;
+resize: vertical;
+line-height: 1.7;
+outline: none;
+transition: border-color 0.2s;
+}
+
+textarea:focus {
+border-color: #c47c2e;
+}
+
+textarea::placeholder {
+color: #c9aa82;
+}
+
+.btn-row {
+display: flex;
+gap: 10px;
+justify-content: center;
+margin-bottom: 18px;
+}
+
+button {
+font-family: ‘Nanum Gothic’, sans-serif;
+font-weight: 800;
+font-size: 0.9rem;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+padding: 10px 26px;
+transition: all 0.15s;
+}
+
+.btn-check {
+background: #c47c2e;
+color: #fff;
+}
+
+.btn-check:hover {
+background: #a5641f;
+transform: translateY(-1px);
+}
+
+.btn-clear {
+background: #f0e4d0;
+color: #7a5230;
+}
+
+.btn-clear:hover {
+background: #e0c9a8;
+}
+
+.stats {
+display: flex;
+gap: 10px;
+margin-bottom: 16px;
+flex-wrap: wrap;
+}
+
+.stat-box {
+flex: 1;
+min-width: 90px;
+background: #fff;
+border: 1.5px solid #e8d5bb;
+border-radius: 10px;
+padding: 10px 12px;
+text-align: center;
+}
+
+.stat-num {
+font-size: 1.5rem;
+font-weight: 800;
+color: #5c3d1e;
+display: block;
+}
+
+.stat-num.dup { color: #d44; }
+
+.stat-label {
+font-size: 0.72rem;
+color: #9c7a55;
+margin-top: 2px;
+}
+
+.result-panel {
+background: #fff;
+border-radius: 14px;
+border: 1.5px solid #e8d5bb;
+padding: 20px;
+box-shadow: 0 2px 12px rgba(92,61,30,0.07);
+}
+
+.result-panel h2 {
+font-size: 0.85rem;
+font-weight: 700;
+color: #7a5230;
+margin-bottom: 14px;
+padding-bottom: 8px;
+border-bottom: 1px solid #f0e0c8;
+}
+
+.word-cloud {
+line-height: 2.1;
+word-break: keep-all;
+}
+
+.word-tag {
+display: inline-block;
+margin: 2px 3px;
+padding: 3px 9px;
+border-radius: 20px;
+font-size: 0.88rem;
+border: 1px solid transparent;
+cursor: default;
+transition: transform 0.1s;
+}
+
+.word-tag:hover { transform: scale(1.05); }
+
+.word-normal {
+background: #f5ede0;
+color: #5c3d1e;
+border-color: #e8d5bb;
+}
+
+.word-dup {
+background: #ffeaea;
+color: #c0392b;
+border-color: #f5b7b1;
+font-weight: 700;
+}
+
+.word-dup::after {
+content: ’ ×’ attr(data-count);
+font-size: 0.75rem;
+opacity: 0.8;
+}
+
+.dup-list {
+margin-top: 16px;
+padding-top: 14px;
+border-top: 1px dashed #e0c9a8;
+}
+
+.dup-list h3 {
+font-size: 0.8rem;
+color: #c0392b;
+font-weight: 700;
+margin-bottom: 10px;
+}
+
+.dup-item {
+display: inline-block;
+background: #fff0f0;
+border: 1px solid #f5b7b1;
+border-radius: 6px;
+padding: 4px 12px;
+margin: 3px;
+font-size: 0.85rem;
+color: #c0392b;
+font-weight: 700;
+}
+
+.dup-item span {
+font-size: 0.75rem;
+color: #e07070;
+font-weight: 400;
+}
+
+.empty-msg {
+text-align: center;
+color: #b89a75;
+font-size: 0.85rem;
+padding: 30px 0;
+}
+
+.copy-btn {
+margin-top: 14px;
+padding-top: 12px;
+border-top: 1px solid #f0e0c8;
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.copy-btn button {
+font-size: 0.78rem;
+padding: 6px 14px;
+background: #f0e4d0;
+color: #7a5230;
+}
+
+.copy-btn button:hover { background: #e0c9a8; }
+
+.toast {
+position: fixed;
+bottom: 24px;
+left: 50%;
+transform: translateX(-50%) translateY(60px);
+background: #5c3d1e;
+color: #fff;
+padding: 10px 22px;
+border-radius: 20px;
+font-size: 0.82rem;
+opacity: 0;
+transition: all 0.3s;
+pointer-events: none;
+z-index: 999;
+}
+
+.toast.show {
+opacity: 1;
+transform: translateX(-50%) translateY(0);
+}
+</style>
+
+</head>
+<body>
+
+<h1>📚 중복 낱말 검사기</h1>
+<p class="subtitle">쉼표(,)로 구분된 단어를 붙여넣으면 중복을 찾아드려요</p>
+
+<div class="panel">
+  <label>▸ 낱말 목록 붙여넣기 (쉼표로 구분)</label>
+  <textarea id="inputText" placeholder="예) 가족,사랑,학교,가족,나무,바람,학교,하늘"></textarea>
+</div>
+
+<div class="btn-row">
+  <button class="btn-check" onclick="check()">중복 검사하기</button>
+  <button class="btn-clear" onclick="clearAll()">초기화</button>
+</div>
+
+<div class="stats" id="stats" style="display:none">
+  <div class="stat-box">
+    <span class="stat-num" id="totalCount">0</span>
+    <div class="stat-label">전체 낱말</div>
+  </div>
+  <div class="stat-box">
+    <span class="stat-num" id="uniqueCount">0</span>
+    <div class="stat-label">고유 낱말</div>
+  </div>
+  <div class="stat-box">
+    <span class="stat-num dup" id="dupCount">0</span>
+    <div class="stat-label">중복 종류</div>
+  </div>
+  <div class="stat-box">
+    <span class="stat-num dup" id="dupTotal">0</span>
+    <div class="stat-label">중복 개수</div>
+  </div>
+</div>
+
+<div class="result-panel" id="resultPanel" style="display:none">
+  <h2>🔍 검사 결과 — 빨간색이 중복된 낱말</h2>
+  <div class="word-cloud" id="wordCloud"></div>
+
+  <div class="dup-list" id="dupList"></div>
+
+  <div class="copy-btn">
+    <button onclick="copyDups()">중복 낱말만 복사</button>
+    <button onclick="copyUnique()">중복 제거 후 복사</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let lastWords = [];
+let lastDups = {};
+
+function check() {
+  const raw = document.getElementById('inputText').value;
+  if (!raw.trim()) return;
+
+  // 쉼표로 분리, 앞뒤 공백 제거, 빈 값 제거
+  const words = raw.split(/[,\n]/).map(w => w.trim()).filter(w => w.length > 0);
+
+  // 빈도 계산
+  const freq = {};
+  words.forEach(w => { freq[w] = (freq[w] || 0) + 1; });
+
+  const dups = {};
+  Object.entries(freq).forEach(([w, c]) => { if (c > 1) dups[w] = c; });
+
+  lastWords = words;
+  lastDups = dups;
+
+  // 통계
+  const dupTotal = Object.values(dups).reduce((a, b) => a + b, 0);
+  document.getElementById('totalCount').textContent = words.length;
+  document.getElementById('uniqueCount').textContent = Object.keys(freq).length;
+  document.getElementById('dupCount').textContent = Object.keys(dups).length;
+  document.getElementById('dupTotal').textContent = dupTotal;
+  document.getElementById('stats').style.display = 'flex';
+  document.getElementById('resultPanel').style.display = 'block';
+
+  // 단어 태그 렌더링 (순서 유지, seen으로 첫 등장만 표시)
+  const seen = {};
+  const cloudHTML = words.map(w => {
+    const isDup = dups[w];
+    const isFirst = !seen[w];
+    seen[w] = true;
+    if (isDup && isFirst) {
+      return `<span class="word-tag word-dup" data-count="${dups[w]}" title="${dups[w]}번 등장">${w}</span>`;
+    } else if (isDup) {
+      return `<span class="word-tag word-dup" data-count="${dups[w]}" title="${dups[w]}번 등장" style="opacity:0.55">${w}</span>`;
+    } else {
+      return `<span class="word-tag word-normal">${w}</span>`;
+    }
+  }).join('');
+
+  document.getElementById('wordCloud').innerHTML = cloudHTML || '<div class="empty-msg">낱말이 없어요</div>';
+
+  // 중복 목록
+  const dupListEl = document.getElementById('dupList');
+  if (Object.keys(dups).length > 0) {
+    const items = Object.entries(dups)
+      .sort((a, b) => b[1] - a[1])
+      .map(([w, c]) => `<span class="dup-item">${w} <span>${c}번</span></span>`)
+      .join('');
+    dupListEl.innerHTML = `<h3>🚨 중복 낱말 목록</h3>${items}`;
+    dupListEl.style.display = 'block';
+  } else {
+    dupListEl.innerHTML = '<div class="empty-msg" style="padding:14px 0">✅ 중복된 낱말이 없어요!</div>';
+    dupListEl.style.display = 'block';
+  }
+}
+
+function clearAll() {
+  document.getElementById('inputText').value = '';
+  document.getElementById('stats').style.display = 'none';
+  document.getElementById('resultPanel').style.display = 'none';
+  lastWords = [];
+  lastDups = {};
+}
+
+function copyDups() {
+  const text = Object.keys(lastDups).join(',');
+  if (!text) { showToast('중복된 낱말이 없어요'); return; }
+  navigator.clipboard.writeText(text).then(() => showToast('중복 낱말 복사 완료!'));
+}
+
+function copyUnique() {
+  const seen = new Set();
+  const unique = lastWords.filter(w => {
+    if (seen.has(w)) return false;
+    seen.add(w);
+    return true;
+  });
+  navigator.clipboard.writeText(unique.join(',')).then(() => showToast('중복 제거 후 복사 완료!'));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+
+</body>
+</html>

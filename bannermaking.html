@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배너 만들기</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  body { font-family: sans-serif; background:#222; color:#eee; margin:0; padding:12px; }
+  canvas { width:100%; height:auto; background:#555; border-radius:8px; }
+  .row { margin:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  label { font-size:15px; }
+  input[type=text] { font-size:18px; padding:6px; width:9em; }
+  input[type=range] { width:200px; }
+  button { font-size:18px; padding:10px 18px; border-radius:8px; border:0; background:#f5c842; }
+  #msg { color:#ff9; min-height:1.5em; }
+</style>
+</head>
+<body>
+
+<div class="row">
+  <label>배경 그림: <input type="file" id="bg" accept="image/*"></label>
+</div>
+<div class="row">
+  <label>한글 <input type="text" id="ko" value="넘즐"></label>
+  <label>영어 <input type="text" id="en" value="Numzzle"></label>
+</div>
+<div class="row">
+  <label>한글색 <input type="color" id="koColor" value="#fff3b0"></label>
+  <label>영어색 <input type="color" id="enColor" value="#ffd0a0"></label>
+</div>
+<div class="row">
+  <label>한글 크기 <input type="range" id="koSize" min="60" max="300" value="190"></label>
+  <label>영어 크기 <input type="range" id="enSize" min="30" max="200" value="85"></label>
+</div>
+<div class="row">
+  <label>글씨 위치(상하) <input type="range" id="yPos" min="-150" max="150" value="0"></label>
+  <label>두 줄 간격 <input type="range" id="gap" min="60" max="250" value="140"></label>
+</div>
+<div class="row">
+  <button id="save">PNG로 저장</button>
+</div>
+<div id="msg"></div>
+
+<canvas id="cv" width="2000" height="500"></canvas>
+
+<script>
+const W = 2000, H = 500;
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const msg = document.getElementById('msg');
+let bgImg = null;
+
+window.onerror = (m) => { msg.textContent = '에러: ' + m; };
+
+function $(id){ return document.getElementById(id); }
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  if (bgImg) {
+    ctx.drawImage(bgImg, 0, 0, W, H);
+  } else {
+    ctx.fillStyle = '#6a8a6a';
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const cy = H / 2 + Number($('yPos').value);
+  const gap = Number($('gap').value);
+
+  ctx.font = $('koSize').value + 'px Jua, sans-serif';
+  ctx.fillStyle = $('koColor').value;
+  ctx.fillText($('ko').value, W / 2, cy - gap / 2 + 10);
+
+  ctx.font = $('enSize').value + 'px Jua, sans-serif';
+  ctx.fillStyle = $('enColor').value;
+  ctx.fillText($('en').value, W / 2, cy + gap / 2 + 20);
+}
+
+$('bg').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    bgImg = img;
+    msg.textContent = '그림 크기: ' + img.width + ' x ' + img.height +
+      (img.width / img.height === 4 ? '' : ' (2000x500 비율 4:1이 아니라서 늘어나요)');
+    draw();
+  };
+  img.onerror = () => { msg.textContent = '그림을 불러오지 못했어요.'; };
+  img.src = URL.createObjectURL(f);
+});
+
+['ko','en','koColor','enColor','koSize','enSize','yPos','gap'].forEach(id => {
+  $(id).addEventListener('input', draw);
+});
+
+$('save').addEventListener('click', () => {
+  cv.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = ($('en').value || 'banner') + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    msg.textContent = '저장 시도함. 안 되면 아래 그림을 길게 눌러서 "사진에 추가"를 눌러요.';
+  }, 'image/png');
+});
+
+// 폰트 로딩 후 처음 그리기
+document.fonts.load('100px Jua', '가나다라ABC').then(draw).catch(() => {
+  msg.textContent = '폰트를 못 불러와서 기본 글씨체로 나와요 (인터넷 확인).';
+  draw();
+});
+draw();
+</script>
+</body>
+</html>

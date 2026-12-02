@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <title>자음 난이도 분류기 · 워드풀</title>
+  <style>
+    body{font-family:system-ui, sans-serif; margin:0; background:#f6fafb; color:#0f172a}
+    .wrap{max-width:980px; margin:auto; padding:20px}
+    textarea{width:100%; min-height:180px; padding:12px; border:1px solid #ccc; border-radius:8px}
+    button{padding:8px 14px; margin:4px; border-radius:8px; border:none; cursor:pointer; background:#3b82f6; color:white}
+    button:hover{background:#2563eb}
+    .row{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center}
+    input[type="number"]{width:60px; padding:4px; border:1px solid #ccc; border-radius:4px}
+    input[type="checkbox"]{margin-right:6px}
+    label{display:flex; align-items:center}
+    #summary{margin-top:15px; font-weight:500}
+    #results{margin-top:20px; padding:15px; background:white; border-radius:8px; border:1px solid #e2e8f0}
+    .group-section{margin-bottom:25px}
+    .group-title{font-size:18px; font-weight:600; color:#495057; margin-bottom:10px}
+    .word-items{line-height:1.6}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>자음 난이도 분류기</h1>
+    <textarea id="pool" placeholder="한 줄에 하나씩 문장을 붙여넣으세요"></textarea>
+    <div class="row">
+      <label><input id="dedupe" type="checkbox" checked> 중복 제거</label>
+      <label>자음 수 ≥ <input id="minC" type="number" value="0" style="width:60px"></label>
+      <label>≤ <input id="maxC" type="number" value="14" style="width:60px"></label>
+      <button id="analyzeBtn">분석</button>
+      <button id="copyBtn">결과 복사</button>
+    </div>
+    <div id="summary" style="margin-top:8px"></div>
+    <div id="results" style="display:none"></div>
+  </div>
+
+<script>
+const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const JUNG = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const JONG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const DOUBLE_BASE = {"ㄲ":"ㄱ","ㄸ":"ㄷ","ㅃ":"ㅂ","ㅆ":"ㅅ","ㅉ":"ㅈ"};
+const COMPLEX_JONG = {"ㄳ":["ㄱ","ㅅ"],"ㄵ":["ㄴ","ㅈ"],"ㄶ":["ㄴ","ㅎ"],"ㄺ":["ㄹ","ㄱ"],"ㄻ":["ㄹ","ㅁ"],"ㄼ":["ㄹ","ㅂ"],"ㄽ":["ㄹ","ㅅ"],"ㄾ":["ㄹ","ㅌ"],"ㄿ":["ㄹ","ㅍ"],"ㅀ":["ㄹ","ㅎ"],"ㅄ":["ㅂ","ㅅ"]};
+
+function decomposeHangul(ch){
+  const code = ch.codePointAt(0);
+  if (code < 0xAC00 || code > 0xD7A3) return null;
+  const base = code - 0xAC00;
+  return { cho: CHO[Math.floor(base/(21*28))], jung: JUNG[Math.floor((base%(21*28))/28)], jong: JONG[base%28] };
+}
+function normalize(c){ return DOUBLE_BASE[c] || c; }
+function consonantSet(sentence){
+  const set = new Set();
+  for (let ch of sentence){
+    const d = decomposeHangul(ch);
+    if (d){
+      set.add(normalize(d.cho));
+      if (d.jong){
+        if (COMPLEX_JONG[d.jong]) COMPLEX_JONG[d.jong].forEach(cc=>set.add(normalize(cc)));
+        else set.add(normalize(d.jong));
+      }
+    }
+  }
+  return set;
+}
+function analyze(){
+  const lines = document.getElementById('pool').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const dedupe = document.getElementById('dedupe').checked;
+  const minC = +document.getElementById('minC').value;
+  const maxC = +document.getElementById('maxC').value;
+  const seen = new Set();
+  const rows=[];
+  lines.forEach((s)=>{
+    if(dedupe && seen.has(s)) return; seen.add(s);
+    const set = consonantSet(s);
+    if(set.size>=minC && set.size<=maxC){
+      rows.push({sentence:s, consCount:set.size, length:s.replace(/\s/g,'').length});
+    }
+  });
+  
+  // 자음 수별로 그룹화
+  const groups = {};
+  rows.forEach(r => {
+    if (!groups[r.consCount]) groups[r.consCount] = [];
+    groups[r.consCount].push(r.sentence);
+  });
+  
+  // 결과 표시
+  const resultsDiv = document.getElementById('results');
+  let html = '';
+  let copyText = '';
+  
+  const sortedKeys = Object.keys(groups).map(Number).sort((a,b) => a-b);
+  
+  sortedKeys.forEach(count => {
+    html += `<div class="group-section">`;
+    html += `<div class="group-title">자음수 ${count}</div>`;
+    html += `<div class="word-items">`;
+    
+    copyText += `자음수 ${count}\n`;
+    
+    groups[count].forEach(sentence => {
+      html += `${sentence}<br>`;
+      copyText += `${sentence}\n`;
+    });
+    
+    html += `</div></div>`;
+    copyText += `\n`;
+  });
+  
+  resultsDiv.innerHTML = html;
+  resultsDiv.style.display = 'block';
+  
+  document.getElementById('summary').innerHTML = `총 ${rows.length}개 문장이 ${sortedKeys.length}개 그룹으로 분류됨`;
+  window._lastCopyText = copyText.trim();
+}
+
+function copyResults(){
+  if(!window._lastCopyText) {
+    alert('복사할 결과가 없습니다.');
+    return;
+  }
+  
+  const textarea = document.createElement('textarea');
+  textarea.value = window._lastCopyText;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  
+  try {
+    document.execCommand('copy');
+    alert('분류 결과가 복사되었습니다!');
+  } catch (err) {
+    alert('복사에 실패했습니다.');
+  }
+  
+  document.body.removeChild(textarea);
+}
+
+document.getElementById('analyzeBtn').addEventListener('click', analyze);
+document.getElementById('copyBtn').addEventListener('click', copyResults);
+</script>
+
+</body>
+</html>

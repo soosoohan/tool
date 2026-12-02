@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>힌트 있는 워드풀 메이커</title>
+<style>
+  :root{--bg:#0b1520;--card:#0f1e2d;--ink:#e8f1fb;--muted:#a9bed4;--accent:#6ee7ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1100px;margin:auto;padding:24px}
+  h1{margin:0 0 8px;font-size:22px}
+  .sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+  .card{background:#0f1e2d;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .grid{display:grid;gap:14px}
+  textarea{width:100%;min-height:260px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#0c1a28;color:var(--ink);font-size:15px;line-height:1.5}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .row{display:grid;grid-template-columns:1fr;gap:10px}
+  input,select,button{padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0c1a28;color:var(--ink)}
+  button{cursor:pointer}
+  .primary{background:linear-gradient(180deg,#1b3347,#14283a);border-color:#2b465e;font-weight:700}
+  label{display:flex;align-items:center;gap:8px}
+  .stat{font-size:12px;color:var(--muted)}
+  .result{min-height:260px}
+  .pill{display:inline-block;padding:3px 8px;border:1px solid rgba(255,255,255,.18);border-radius:999px;font-size:12px;color:var(--muted);margin-right:6px}
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:900px){.col2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>워드풀 메이커 <span class="pill">붙여넣기 전용</span> <span class="pill">전체 출력</span></h1>
+    <p class="sub">정리된 <b>정답: 힌트</b> → JSON/JS로 한꺼번에 내보내기</p>
+
+    <div class="grid">
+      <div class="card row">
+        <div class="controls">
+          <label>출력 형식
+            <select id="outFmt">
+              <option value="js" selected>JS 배열 항목 ({ "text":"...", "hint":"..." },)</option>
+              <option value="json">JSON 배열 ([{ "text":"...", "hint":"..." }])</option>
+            </select>
+          </label>
+          <button id="run" class="primary">워드풀 생성</button>
+          <button id="copyJson">전체 복사</button>
+        </div>
+        <div class="stat" id="stat">원본 줄: 0 / 유효 항목: 0</div>
+        <textarea id="src" placeholder="여기에 줄바꿈으로 구분된 '정답: 힌트' 붙여넣으세요."></textarea>
+      </div>
+
+      <div class="col2">
+        <div class="card">
+          <b>전체 미리보기</b>
+          <textarea id="preview" class="result" readonly></textarea>
+          <div class="stat">미리보기는 최대 200개까지만 표시, 내보내기는 전체</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function splitWordMeaning(line){
+  const m = line.match(/^(.*?)\s*[:：\-–—]\s*(.+)$/);
+  if (!m) return null;
+  return { word: m[1].trim(), meaning: m[2].trim() };
+}
+
+function escapeJS(str){
+  return str
+    .replace(/\\/g,'\\\\')
+    .replace(/"/g,'\\"')
+    .replace(/\r/g,'')
+    .replace(/\n/g,'\\n');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const outFmtEl = $('outFmt');
+
+  $('run').addEventListener('click', run);
+  $('copyJson').addEventListener('click', copyAll);
+
+  function run(){
+    const outFmt = outFmtEl.value;
+    const lines = $('src').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    const items = [];
+    const seen = new Set();
+
+    for (const line of lines){
+      const pair = splitWordMeaning(line);
+      if (!pair) continue;
+      
+      const { word, meaning } = pair;
+      
+      // 중복 제거 (단어 기준)
+      //if (seen.has(word)) continue;
+      //seen.add(word);
+
+      items.push({ text: word, hint: meaning });
+    }
+
+    $('stat').textContent =
+      `원본 줄: ${lines.length.toLocaleString()} / 유효 항목: ${items.length.toLocaleString()}`;
+
+    // 미리보기(최대 200개만)
+    $('preview').value = outFmt === 'js'
+      ? items.slice(0,200).map(o=>`{ "text": "${escapeJS(o.text)}", "hint": "${escapeJS(o.hint)}" },`).join('\n')
+      : JSON.stringify(items.slice(0,200), null, 2);
+
+    // 내부 상태 보관
+    window.__LAST_ITEMS__ = items;
+    window.__OUT_FMT__ = outFmt;
+  }
+
+  async function copyAll(){
+    const items = window.__LAST_ITEMS__ || [];
+    const outFmt = window.__OUT_FMT__ || 'js';
+    const txt = outFmt === 'js'
+      ? items.map(o=>`{ "text": "${escapeJS(o.text)}", "hint": "${escapeJS(o.hint)}" },`).join('\n')
+      : JSON.stringify(items, null, 2);
+    if (!txt) return alert('먼저 "워드풀 생성"을 눌러주세요.');
+    await navigator.clipboard.writeText(txt);
+    alert('전체가 클립보드에 복사되었습니다.');
+  }
+});
+</script>
+</body>
+</html>

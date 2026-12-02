@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #85cccc;
+    --ko: #145454;
+    --en: #ebd198;
+    --title-bg: url("https://soosooland.com/images/trinkle.png"); /* 글씨 뒤 그림 */
+    --title-bg-opacity: 0.2;                                      /* 0~1, 클수록 진함 */
+  }
+  body { margin: 0; }
+  .banner {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 2000px;
+    aspect-ratio: 4 / 1;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3cqw;
+    box-sizing: border-box;
+    font-family: 'Jua', sans-serif;
+  }
+  .big   { height: 85%; object-fit: contain; margin-left:50px;border-radius: 2cqw; }
+  .small   { height: 70%; object-fit: contain; margin-right:50px; border-radius: 1.2cqw; }
+  
+  .title {
+    position: relative;
+    flex: 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+  }
+  .ko, .en { position: relative; }   /* 그림 위로 올리기 */
+  .ko { font-size: 10cqw; color: var(--ko); }
+  .en { font-size: 5cqw; letter-spacing: 0.6cqw; color: var(--en); }
+</style>
+</head>
+<body>
+  
+<div class="banner">
+    <img class="big" src="https://soosooland.com/numzzle/banner/cat7.png" alt="">
+    <div class="title">
+          <div class="ko">넘털</div>
+      <div class="en">Numtter</div>
+    </div>
+    <img class="small" src="https://soosooland.com/numzzle/banner/numtter4.jpeg" alt="">
+  </div>
+<br>
+
+
+
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>타바타3030 - 회복형 초저강도 인터벌</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .screen {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .exercise-title {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .exercise-description {
+            font-size: 1.2em;
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .phase-label {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .prepare { color: #f59e0b; }
+        .exercise { color: #ef4444; }
+        .rest { color: #3b82f6; }
+        .finish { color: #10b981; }
+
+        .timer-circle {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 30px auto;
+        }
+
+        .timer-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #f0f0f0;
+        }
+
+        .timer-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .start-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .start-button:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .progress-info {
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .final-message {
+            font-size: 2.5em;
+            color: #10b981;
+            margin: 40px 0;
+            font-weight: bold;
+        }
+
+        .breath-guide {
+            font-size: 1.1em;
+            color: #888;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulsing {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="screen" id="screen">
+            <h1>타바타3030</h1>
+            <p style="font-size: 1.2em; color: #666; margin-bottom: 20px;">회복형 초저강도 인터벌</p>
+            <p style="color: #888; margin-bottom: 30px;">20초 움직임 / 20초 쉬기</p>
+            <button class="start-button" onclick="startWorkout()">시작하기</button>
+        </div>
+    </div>
+
+    <script>
+        const exercises = [
+    {
+        name: "1.워밍업",
+        description: "목운동, 손목, 발목, 허리 돌리기 ",
+        restTip: "천천히 호흡하기"
+    },
+    {
+        name: "2.제자리 천천히 걷기",
+        description: "팔 자연스럽게 흔들면서<br>목적: 심박 부드럽게 올리기",
+        restTip: "어깨 힘 빼기"
+    },
+//    {
+//        name: "3.팔 벌렸다 모으기",
+//        description: "점프 없이 그냥 팔만 크게<br>목적: 가슴 열기 + 혈액순환",
+//        restTip: "천천히 호흡하기"
+//    },
+    {
+        name: "4.카프레이즈",
+        description: "뒤꿈치 들었다 버티고 내리기<br>목적: 종아리 강화 + 균형감각",
+        restTip: "발목 가볍게 돌리기"
+    },
+    // ---- 서서 하는 전신 ----
+    {
+        name: "5.힐힙힌지",
+        description: "허리는 중립으로 고관절 움직이며 상체를 숙이면서 <br> 벽 앞에 서서 벽에 엉덩이를 닿게 한다. <br>조금씩 앞으로 움직이며 계속, 무릎을 안 움직이는 게 중요",
+        restTip: "다리 가볍게 털기"
+    },
+    {
+    name: "6.하프 스쿼트",
+    description: "무릎을 절반만 구부리고 버티고 천천히 일어서기<br>목적: 하체 근력 기르기",
+    restTip: "다리 가볍게 털기"
+    },
+     {
+    name: "7.이지 푸시업",
+    description: "<br>목적: 상체 근력",
+    restTip: "팔 가볍게 흔들기"
+    },
+    {
+        name: "8.스탠딩 힙 서클",
+        description: "고관절을 앞–옆–뒤로 크게 원 그리듯 움직이는 운동",
+        restTip: "다리 가볍게 털기"
+    },
+
+    // ---- 바닥 코어 ----
+    {
+        name: "9.버드독",
+        description: "네발 자세에서 대각선 팔·다리 들고 버티기 <br>목적: 코어 + 균형",
+        restTip: "등 가볍게 펴기"
+    },
+    {
+        name: "10.데드 버그",
+        description: "누워서 무릎을 90도로 , 발목에 400그램 정도의 무게를 올려놓고 버틴다.",
+        restTip: "편안하게 호흡"
+    },
+  //  {
+  //      name: "11.데드 버그2",
+  //      description: "누워서 무릎을 90도로 , 손에 400그램 폼룰러를 모으는 느낌으로 들고 버티면서 무릎을 교대로 편다.",
+  //      restTip: "편안하게 호흡"
+  //  },
+    {
+        name: "12.글루트 브리지",
+        description: "무릎 세워서 눕고 엉덩이만 들고 버티고 천천첞 내려오기",
+        restTip: "편안하게 호흡"
+    },
+    {
+    name: "13.플랭크",
+    description: "팔꿈치 대고 엎드려 몸 일자로 유지하고 버티기 목적: 코어 강화",
+    restTip: "천천히 호흡하기"
+    },
+    // ---- 하체----
+//  {
+//    name: "14. 마운트 크라이밍",
+//    description: "<br>목적: 다리 근력",
+//    restTip: "팔 가볍게 흔들기"
+//    },
+    {
+    name: "15.암 워크",
+    description: "<br>목적: 다리 근력",
+    restTip: "팔 가볍게 흔들기"
+    },
+ //   {
+ //       name: "16.리버스 런지",
+ //       description: "뒤로 가는 런지  앞발은 움직이지 말고 <br>뒤쪽 무릎만 굽혔다가 앞발 힘으로 천천히 일어난다.",
+ //       restTip: "편안하게 호흡"
+ //  },
+    // ---- 마무리 스트레치 ----
+    {
+        name: "16.다운독+코브라 자세",
+        description: "엎드려 엉덩이 위로 들어 삼각형 만들기",
+        restTip: "천천히 호흡하기"
+    },
+    {
+    name: "17.고양이 스트레치",
+    description: "등 둥글 → 펴기 (천천히)<br>목적: 자율신경 안정",
+    restTip: "편안하게 호흡"
+    },
+    {
+        name: "18.허리 스트레치",
+        description: "누워서 한쪽 무릎만 가슴쪽으로 끌어안는다. 좌우로 천천히 떨어뜨린다.",
+        restTip: "편안하게 호흡"
+    }
+    ];
+
+        let currentExercise = 0;
+        let currentPhase = 0; // 0: 준비, 1: 운동1, 2: 휴식, 3: 운동2
+        let timeLeft = 20;
+        let timer;
+        let audioContext = null;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playBeep(count = 1) {
+            if (!audioContext) return;
+            
+            for (let i = 0; i < count; i++) {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                const startTime = audioContext.currentTime + (i * 0.3);
+                gainNode.gain.setValueAtTime(0.3, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.2);
+                
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.2);
+            }
+        }
+
+        function startWorkout() {
+            initAudio(); // 오디오 활성화
+            currentExercise = 0;
+            currentPhase = 0;
+            showPhase();
+        }
+
+        function showPhase() {
+            timeLeft = 20;
+            
+            if (currentExercise >= exercises.length) {
+                showFinalScreen();
+                return;
+            }
+
+            const exercise = exercises[currentExercise];
+            const screen = document.getElementById('screen');
+            
+            let phaseHTML = '';
+            
+            if (currentPhase === 0) {
+                // 준비 화면
+                phaseHTML = `
+                    <div class="phase-label prepare">준비</div>
+                    <div class="exercise-title">${exercise.name}</div>
+                    <div class="exercise-description">${exercise.description}</div>
+                    <div class="breath-guide">코로 들이마시고 입으로 천천히 내쉬기</div>
+                    <div class="timer-circle">
+                        <div class="timer-bg"></div>
+                        <svg class="timer-progress" width="250" height="250">
+                            <circle id="progress-circle" cx="125" cy="125" r="110" 
+                                fill="none" stroke="#f59e0b" stroke-width="15"
+                                stroke-dasharray="691" stroke-dashoffset="691"/>
+                        </svg>
+                        <div class="timer-text" id="timer-text">20</div>
+                    </div>
+                    <div class="progress-info">동작 ${currentExercise + 1}/9</div>
+                `;
+            } else if (currentPhase === 1 || currentPhase === 3) {
+                // 운동 화면
+                const setNumber = currentPhase === 1 ? 1 : 2;
+                phaseHTML = `
+                    <div class="phase-label exercise">운동 ${setNumber}</div>
+                    <div class="exercise-title pulsing">${exercise.name}</div>
+                    <div class="timer-circle">
+                        <div class="timer-bg"></div>
+                        <svg class="timer-progress" width="250" height="250">
+                            <circle id="progress-circle" cx="125" cy="125" r="110" 
+                                fill="none" stroke="#ef4444" stroke-width="15"
+                                stroke-dasharray="691" stroke-dashoffset="691"/>
+                        </svg>
+                        <div class="timer-text" id="timer-text">20</div>
+                    </div>
+                    <div class="progress-info">동작 ${currentExercise + 1}/9 - ${setNumber}세트</div>
+                `;
+            } else if (currentPhase === 2) {
+                // 휴식 화면
+                phaseHTML = `
+                    <div class="phase-label rest">휴식</div>
+                    <div class="exercise-title">${exercise.restTip}</div>
+                    <div class="timer-circle">
+                        <div class="timer-bg"></div>
+                        <svg class="timer-progress" width="250" height="250">
+                            <circle id="progress-circle" cx="125" cy="125" r="110" 
+                                fill="none" stroke="#3b82f6" stroke-width="15"
+                                stroke-dasharray="691" stroke-dashoffset="691"/>
+                        </svg>
+                        <div class="timer-text" id="timer-text">20</div>
+                    </div>
+                    <div class="progress-info">동작 ${currentExercise + 1}/9</div>
+                `;
+            }
+            
+            screen.innerHTML = phaseHTML;
+            startTimer();
+        }
+
+        function startTimer() {
+            const circle = document.getElementById('progress-circle');
+            const timerText = document.getElementById('timer-text');
+            const circumference = 691;
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timerText.textContent = timeLeft;
+                
+                // 원형 프로그레스 업데이트
+                const progress = (20 - timeLeft) / 20;
+                const offset = circumference * (1 - progress);
+                circle.style.strokeDashoffset = offset;
+                
+                // 2초, 1초에 띵, 0초에 띵띵
+                if (timeLeft === 2) {
+                    playBeep(1);
+                } else if (timeLeft === 1) {
+                    playBeep(1);
+                } else if (timeLeft === 0) {
+                    playBeep(2);
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    moveToNextPhase();
+                }
+            }, 1000);
+        }
+
+        function moveToNextPhase() {
+            currentPhase++;
+            
+            if (currentPhase > 3) {
+                currentPhase = 0;
+                currentExercise++;
+            }
+            
+            showPhase();
+        }
+
+        function showFinalScreen() {
+            const screen = document.getElementById('screen');
+            screen.innerHTML = `
+                <div class="phase-label finish">완료!</div>
+                <div class="final-message">오늘도 잘했어 🫶</div>
+                <div style="font-size: 1.3em; color: #666; margin-bottom: 30px;">
+                    마지막 1분 마무리
+                </div>
+                <div style="font-size: 1.1em; color: #888; line-height: 2;">
+                    서서:<br>
+                    • 숨 들이마시며 팔 위로<br>
+                    • 내쉬며 팔 내려놓기 ×3<br><br>
+                    그리고 가슴 위에 손 얹고<br>
+                    "오늘도 잘했어" 한번 말하기
+                </div>
+                <button class="start-button" onclick="location.reload()" style="margin-top: 40px;">
+                    다시 하기
+                </button>
+            `;
+        }
+    </script>
+</body>
+</html>

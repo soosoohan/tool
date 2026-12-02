@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <title>워드풀 카운터</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            display: none;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .result h2 {
+            color: #333;
+            margin: 0;
+        }
+        .copy-btn {
+            width: auto;
+            padding: 8px 20px;
+            margin: 0;
+            background-color: #2196F3;
+            font-size: 14px;
+        }
+        .copy-btn:hover {
+            background-color: #0b7dda;
+        }
+        .copy-btn.copied {
+            background-color: #4CAF50;
+        }
+        .count-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-left: 4px solid #4CAF50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-top: 15px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .error {
+            color: #f44336;
+            padding: 15px;
+            background: #ffebee;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+        .placeholder {
+            color: #999;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔢 워드풀 단어 카운터</h1>
+        
+        <div class="placeholder">
+            워드풀 데이터를 붙여넣으세요 (JSON 형식)
+        </div>
+        
+        <textarea id="wordPoolInput" placeholder='{
+  "3": ["ADD","AGE","AGO","YOU"],
+  "4": ["ALSO","AREA","AUNT","AWAY"],
+  "5": ["ABOUT","ABOVE","ACTOR"]
+}'></textarea>
+        
+        <button onclick="countWords()">단어 개수 세기</button>
+        
+        <div class="error" id="errorMsg"></div>
+        
+        <div class="result" id="result">
+            <div class="result-header">
+                <h2>📊 결과</h2>
+                <button class="copy-btn" id="copyBtn" onclick="copyResult()">📋 복사하기</button>
+            </div>
+            <div id="countList"></div>
+            <div class="total" id="total"></div>
+        </div>
+    </div>
+
+    <script>
+        let resultText = '';
+
+        function countWords() {
+            const input = document.getElementById('wordPoolInput').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const result = document.getElementById('result');
+            const countList = document.getElementById('countList');
+            const total = document.getElementById('total');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            // 에러 메시지 초기화
+            errorMsg.style.display = 'none';
+            errorMsg.textContent = '';
+            
+            // 복사 버튼 초기화
+            copyBtn.textContent = '📋 복사하기';
+            copyBtn.classList.remove('copied');
+            
+            try {
+                // JSON 파싱
+                const wordPool = JSON.parse(input);
+                
+                // 결과 계산
+                let totalWords = 0;
+                let html = '';
+                let textResult = '\n\n';
+                
+                // 글자수 순서대로 정렬
+                const sortedKeys = Object.keys(wordPool).sort((a, b) => Number(a) - Number(b));
+                
+                sortedKeys.forEach(length => {
+                    const count = wordPool[length].length;
+                    totalWords += count;
+                    html += `
+                        <div class="count-item">
+                            <span><strong>${length}글자</strong></span>
+                            <span><strong>${count}개</strong></span>
+                        </div>
+                    `;
+                    textResult += `${length}글자: ${count}개\n`;
+                });
+                
+                textResult += `\n전체 단어 수: ${totalWords}개`;
+                resultText = textResult;
+                
+                countList.innerHTML = html;
+                total.textContent = `전체 단어 수: ${totalWords}개`;
+                result.style.display = 'block';
+                
+            } catch (e) {
+                errorMsg.textContent = '❌ 올바른 JSON 형식이 아닙니다. 다시 확인해주세요.';
+                errorMsg.style.display = 'block';
+                result.style.display = 'none';
+            }
+        }
+
+        function copyResult() {
+            const copyBtn = document.getElementById('copyBtn');
+            
+            // 클립보드에 복사
+            navigator.clipboard.writeText(resultText).then(() => {
+                // 복사 성공 표시
+                copyBtn.textContent = '✅ 복사완료!';
+                copyBtn.classList.add('copied');
+                
+                // 2초 후 원래대로
+                setTimeout(() => {
+                    copyBtn.textContent = '📋 복사하기';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                alert('복사에 실패했습니다.');
+                console.error('복사 실패:', err);
+            });
+        }
+    </script>
+</body>
+</html>

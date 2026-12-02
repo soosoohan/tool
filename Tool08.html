@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>인기/추천 버튼</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+
+    h1 {
+        color: white;
+        text-align: center;
+        margin-bottom: 30px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .button-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        max-width: 800px;
+    }
+
+    .button-group {
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .button-group h3 {
+        color: white;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    /* 별모양 버튼들 */
+    .star-button {
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        border: none;
+        border-radius: 20px;
+        padding: 8px 15px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        position: relative;
+        margin: 5px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255,215,0,0.4);
+    }
+
+    .star-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255,215,0,0.6);
+    }
+
+    .star-button::before {
+        content: "⭐";
+        margin-right: 5px;
+    }
+
+    .star-button.popular::before {
+        content: "🌟";
+    }
+
+    .star-button.hot::before {
+        content: "✨";
+    }
+
+    /* 꽃모양 버튼들 */
+    .flower-button {
+        background: linear-gradient(45deg, #FF69B4, #FF1493);
+        border: none;
+        border-radius: 25px;
+        padding: 8px 15px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        position: relative;
+        margin: 5px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255,105,180,0.4);
+    }
+
+    .flower-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255,105,180,0.6);
+    }
+
+    .flower-button::before {
+        content: "🌸";
+        margin-right: 5px;
+    }
+
+    .flower-button.cherry::before {
+        content: "🌺";
+    }
+
+    .flower-button.rose::before {
+        content: "🌹";
+    }
+
+    /* 하트 버튼들 */
+    .heart-button {
+        background: linear-gradient(45deg, #FF6B6B, #FF4757);
+        border: none;
+        border-radius: 20px;
+        padding: 8px 15px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        position: relative;
+        margin: 5px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+    }
+
+    .heart-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255,107,107,0.6);
+    }
+
+    .heart-button::before {
+        content: "💖";
+        margin-right: 5px;
+    }
+
+    .heart-button.love::before {
+        content: "💕";
+    }
+
+    /* 특별한 효과 버튼들 */
+    .special-button {
+        background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        border: none;
+        border-radius: 30px;
+        padding: 10px 20px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        position: relative;
+        margin: 5px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(155,89,182,0.4);
+        animation: sparkle 2s infinite;
+    }
+
+    .special-button:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 25px rgba(155,89,182,0.6);
+    }
+
+    .special-button::before {
+        content: "✨";
+        margin-right: 5px;
+    }
+
+    .special-button.crown::before {
+        content: "👑";
+    }
+
+    .special-button.gem::before {
+        content: "💎";
+    }
+
+    @keyframes sparkle {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.8; }
+    }
+
+    /* 작은 미니 버튼들 */
+    .mini-button {
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 15px;
+        margin: 3px;
+    }
+
+    /* 큰 버튼들 */
+    .large-button {
+        font-size: 16px;
+        padding: 12px 25px;
+        border-radius: 35px;
+        margin: 8px;
+    }
+
+    .demo-section {
+        margin-top: 20px;
+        text-align: center;
+        color: white;
+    }
+</style>
+
+
+</head>
+<body>
+    <h1>✨ 인기/추천 버튼 모음 ✨</h1>
+
+
+<div class="button-group">
+    <h3>⭐ 별모양 버튼</h3>
+    <button class="star-button">인기</button>
+    <button class="star-button popular">추천</button>
+    <button class="star-button hot">HOT</button>
+    <button class="star-button">BEST</button>
+    <button class="star-button popular">NEW</button>
+    <button class="star-button hot mini-button">인기</button>
+    <button class="star-button mini-button">추천</button>
+    <button class="star-button large-button">POPULAR</button>
+</div>
+
+<div class="button-group">
+    <h3>🌸 꽃모양 버튼</h3>
+    <button class="flower-button">추천</button>
+    <button class="flower-button cherry">인기</button>
+    <button class="flower-button rose">PICK</button>
+    <button class="flower-button">BEST</button>
+    <button class="flower-button cherry">EVENT</button>
+    <button class="flower-button mini-button">추천</button>
+    <button class="flower-button rose mini-button">인기</button>
+    <button class="flower-button large-button">RECOMMEND</button>
+</div>
+
+<div class="button-group">
+    <h3>💖 하트 버튼</h3>
+    <button class="heart-button">좋아요</button>
+    <button class="heart-button love">LIKE</button>
+    <button class="heart-button">인기</button>
+    <button class="heart-button love">추천</button>
+    <button class="heart-button mini-button">♥</button>
+    <button class="heart-button love mini-button">LOVE</button>
+    <button class="heart-button large-button">FAVORITE</button>
+</div>
+
+<div class="button-group">
+    <h3>✨ 특별 버튼</h3>
+    <button class="special-button">SPECIAL</button>
+    <button class="special-button crown">PREMIUM</button>
+    <button class="special-button gem">VIP</button>
+    <button class="special-button">EXCLUSIVE</button>
+    <button class="special-button crown mini-button">👑</button>
+    <button class="special-button gem mini-button">💎</button>
+    <button class="special-button large-button">PLATINUM</button>
+</div>
+
+<div class="demo-section">
+    <p>버튼들을 클릭해보세요! 호버 효과와 애니메이션이 적용되어 있습니다.</p>
+    <p>미니, 일반, 대형 사이즈로 다양하게 사용하실 수 있습니다.</p>
+</div>
+
+<script>
+    // 버튼 클릭 효과
+    document.querySelectorAll('button').forEach(button => {
+        button.addEventListener('click', function(e) {
+            // 클릭 애니메이션
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+
+            // 반짝이는 효과
+            const sparkle = document.createElement('div');
+            sparkle.innerHTML = '✨';
+            sparkle.style.position = 'absolute';
+            sparkle.style.left = e.pageX + 'px';
+            sparkle.style.top = e.pageY + 'px';
+            sparkle.style.pointerEvents = 'none';
+            sparkle.style.fontSize = '20px';
+            sparkle.style.animation = 'sparkleEffect 1s ease-out forwards';
+            document.body.appendChild(sparkle);
+
+            setTimeout(() => {
+                sparkle.remove();
+            }, 1000);
+        });
+    });
+
+    // 반짝이는 효과 CSS 추가
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes sparkleEffect {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-30px) scale(1.5);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+
+</body>
+</html>

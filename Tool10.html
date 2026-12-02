@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>워드풀 받침 필터</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        max-width: 800px;
+        width: 100%;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 30px;
+        font-size: 2.2em;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .input-section {
+        margin-bottom: 30px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #555;
+        font-size: 1.1em;
+    }
+
+    textarea {
+        width: 100%;
+        height: 200px;
+        padding: 15px;
+        border: 2px solid #e1e5e9;
+        border-radius: 12px;
+        font-size: 14px;
+        font-family: 'Courier New', monospace;
+        resize: vertical;
+        transition: all 0.3s ease;
+        background: #fafbfc;
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        background: white;
+    }
+
+    .button-container {
+        text-align: center;
+        margin: 30px 0;
+    }
+
+    button {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 25px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        margin: 0 10px;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .clear-btn {
+        background: #6c757d;
+        box-shadow: 0 8px 20px rgba(108, 117, 125, 0.3);
+    }
+
+    .clear-btn:hover {
+        box-shadow: 0 12px 30px rgba(108, 117, 125, 0.4);
+    }
+
+    .progress {
+        width: 100%;
+        height: 8px;
+        background: #f0f0f0;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 20px 0;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    .results {
+        margin-top: 30px;
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .results h3 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.3em;
+    }
+
+    .wordpool-output {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 2px dashed #dee2e6;
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+        word-break: break-all;
+        line-height: 1.6;
+        color: #495057;
+        max-height: 400px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+    }
+
+    .copy-btn {
+        background: #28a745;
+        font-size: 0.9em;
+        padding: 10px 20px;
+        margin-top: 15px;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .copy-btn:hover {
+        background: #218838;
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    }
+
+    .count {
+        margin-bottom: 15px;
+        font-weight: 600;
+        color: #667eea;
+        font-size: 1.1em;
+    }
+
+    .no-results {
+        text-align: center;
+        color: #666;
+        font-style: italic;
+        padding: 40px;
+        font-size: 1.1em;
+    }
+</style>
+
+
+</head>
+<body>
+    <div class="container">
+        <h1>워드풀 받침 필터</h1>
+
+
+    <div class="input-section">
+        <label for="wordInput">단어들을 입력하세요:</label>
+        <textarea 
+            id="wordInput" 
+            placeholder='단어들을 입력하세요...&#10;형식: "단어1","단어2","단어3"... 또는 단어1,단어2,단어3...'
+        ></textarea>
+    </div>
+
+    <div class="button-container">
+        <button onclick="filterWords()">받침 없는 단어 추출</button>
+        <button class="clear-btn" onclick="clearAll()">초기화</button>
+    </div>
+
+    <div class="progress" id="progressContainer" style="display: none;">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="results" class="results" style="display: none;">
+        <div id="count" class="count"></div>
+        <h3>워드풀 결과:</h3>
+        <div id="wordpoolOutput" class="wordpool-output"></div>
+        <button class="copy-btn" onclick="copyToClipboard()">클립보드에 복사</button>
+    </div>
+</div>
+
+<script>
+    // 한글 초성, 중성, 종성 분해 함수
+    function decomposeHangul(char) {
+        const charCode = char.charCodeAt(0);
+        
+        // 한글 완성형 범위가 아니면 null 반환
+        if (charCode < 0xAC00 || charCode > 0xD7A3) {
+            return null;
+        }
+        
+        const base = charCode - 0xAC00;
+        const jongsung = base % 28;
+        
+        return {
+            hasJongsung: jongsung !== 0
+        };
+    }
+
+    // 단어가 받침이 없는지 확인
+    function hasNoBatchim(word) {
+        if (!word || word.trim() === '') {
+            return false;
+        }
+        
+        for (let i = 0; i < word.length; i++) {
+            const char = word[i];
+            const decomposed = decomposeHangul(char);
+            
+            if (decomposed === null || decomposed.hasJongsung) {
+                return false;
+            }
+        }
+        
+        return true;
+    }
+
+    // 진행률 업데이트
+    function updateProgress(current, total) {
+        const percentage = Math.round((current / total) * 100);
+        document.getElementById('progressBar').style.width = percentage + '%';
+    }
+
+    // 단어 필터링 함수
+    async function filterWords() {
+        const input = document.getElementById('wordInput').value.trim();
+        
+        if (!input) {
+            alert('단어를 입력해주세요!');
+            return;
+        }
+
+        // 진행률 표시
+        document.getElementById('progressContainer').style.display = 'block';
+        document.getElementById('results').style.display = 'none';
+        
+        // 단어 파싱
+        const words = input.split(',')
+            .map(word => word.trim())
+            .map(word => word.replace(/^["']|["']$/g, ''))
+            .filter(word => word.length > 0);
+
+        const totalWords = words.length;
+        const noBatchimWords = [];
+
+        // 배치 처리
+        const batchSize = 100;
+        for (let i = 0; i < words.length; i += batchSize) {
+            const batch = words.slice(i, i + batchSize);
+            
+            batch.forEach(word => {
+                if (hasNoBatchim(word)) {
+                    noBatchimWords.push(word);
+                }
+            });
+            
+            updateProgress(Math.min(i + batchSize, words.length), totalWords);
+            await new Promise(resolve => setTimeout(resolve, 1));
+        }
+
+        // 결과 표시
+        displayResults(totalWords, noBatchimWords);
+    }
+
+    // 결과 표시
+    function displayResults(totalWords, noBatchimWords) {
+        const countDiv = document.getElementById('count');
+        const outputDiv = document.getElementById('wordpoolOutput');
+        const resultsDiv = document.getElementById('results');
+
+        if (noBatchimWords.length > 0) {
+            const wordpoolFormat = noBatchimWords.map(word => `"${word}"`).join(',');
+            
+            countDiv.textContent = `총 ${totalWords.toLocaleString()}개 중 ${noBatchimWords.length.toLocaleString()}개 추출 (${Math.round((noBatchimWords.length / totalWords) * 100)}%)`;
+            outputDiv.textContent = wordpoolFormat;
+        } else {
+            countDiv.textContent = '받침이 없는 단어가 없습니다.';
+            outputDiv.innerHTML = '<div class="no-results">받침이 없는 단어를 찾을 수 없습니다.</div>';
+        }
+
+        document.getElementById('progressContainer').style.display = 'none';
+        resultsDiv.style.display = 'block';
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 클립보드 복사
+    function copyToClipboard() {
+        const output = document.getElementById('wordpoolOutput').textContent;
+        navigator.clipboard.writeText(output).then(() => {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '복사 완료!';
+            setTimeout(() => {
+                btn.textContent = originalText;
+            }, 2000);
+        });
+    }
+
+    // 초기화
+    function clearAll() {
+        document.getElementById('wordInput').value = '';
+        document.getElementById('results').style.display = 'none';
+        document.getElementById('progressContainer').style.display = 'none';
+    }
+
+    // 엔터키 처리 (Ctrl+Enter)
+    document.getElementById('wordInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && e.ctrlKey) {
+            e.preventDefault();
+            filterWords();
+        }
+    });
+</script>
+
+
+</body>
+</html>

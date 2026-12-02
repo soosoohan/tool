@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>요일별 색상 미리보기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+    body {
+        font-family: 'Malgun Gothic', sans-serif;
+        padding: 20px;
+        background: #f0f0f0;
+    }
+    
+    h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #333;
+    }
+    
+    .preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .day-card {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .day-header {
+        background: #145454;
+        color: white;
+        padding: 15px;
+        font-size: 1.3em;
+        font-weight: bold;
+        text-align: center;
+    }
+    
+    .day-content {
+        padding: 20px;
+    }
+    
+    .color-sample {
+        margin-bottom: 15px;
+        padding: 15px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .color-label {
+        font-weight: bold;
+    }
+    
+    .color-code {
+        font-family: monospace;
+        font-size: 0.9em;
+    }
+    
+    .button-sample {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 10px;
+        width: 100%;
+    }
+    </style>
+
+</head>
+<body>
+    <h1>모음스쿨 요일별 색상 미리보기</h1>
+
+<div class="preview-grid">
+    <!-- 월요일 -->
+    <div class="day-card">
+        <div class="day-header">월요일</div>
+        <div class="day-content" style="background: #145454;">
+            <div class="color-sample" style="background: #F4F6F5; color: #1B2B2B;">
+                <span class="color-label">White (게임박스)</span>
+                <span class="color-code">#F4F6F5</span>
+            </div>
+            <div class="color-sample" style="background: #6F8FA3; color: #1B2B2B;">
+                <span class="color-label">주조색</span>
+                <span class="color-code">#6F8FA3</span>
+            </div>
+            <button class="button-sample" style="background: #2F4B5C; color: #F4F6F5;">
+                포인트 버튼 #2F4B5C
+            </button>
+        </div>
+    </div>
+
+    <!-- 화요일 -->
+    <div class="day-card">
+        <div class="day-header">화요일</div>
+        <div class="day-content" style="background: #145454;">
+            <div class="color-sample" style="background: #F4F6F5; color: #1B2B2B;">
+                <span class="color-label">White (게임박스)</span>
+                <span class="color-code">#F4F6F5</span>
+            </div>
+            <div class="color-sample" style="background: #7FA89A; color: #1B2B2B;">
+                <span class="color-label">주조색</span>
+                <span class="color-code">#7FA89A</span>
+            </div>
+            <button class="button-sample" style="background: #355F56; color: #F4F6F5;">
+                포인트 버튼 #355F56
+            </button>
+        </div>
+    </div>
+
+    <!-- 수요일 -->
+    <div class="day-card">
+        <div class="day-header">수요일</div>
+        <div class="day-content" style="background: #145454;">
+            <div class="color-sample" style="background: #F7F5F0; color: #2A2320;">
+                <span class="color-label">White (게임박스)</span>
+                <span class="color-code">#F7F5F0</span>
+            </div>
+            <div class="color-sample" style="background: #ccc15e; color: #2A2320;">
+                <span class="color-label">주조색</span>
+                <span class="color-code">#ccc15e</span>
+            </div>
+            <button class="button-sample" style="background: #6B4E2E; color: #F7F5F0;">
+                포인트 버튼 #6B4E2E
+            </button>
+        </div>
+    </div>
+
+    <!-- 목요일 -->
+    <div class="day-card">
+        <div class="day-header">목요일</div>
+        <div class="day-content" style="background: #145454;">
+            <div class="color-sample" style="background: #F7F5F0; color: #2A2320;">
+                <span class="color-label">White (게임박스)</span>
+                <span class="color-code">#F7F5F0</span>
+            </div>
+            <div class="color-sample" style="background: #D08A5A; color: #2A2320;">
+                <span class="color-label">주조색</span>
+                <span class="color-code">#D08A5A</span>
+            </div>
+            <button class="button-sample" style="background: #A85432; color: #F7F5F0;">
+                포인트 버튼 #A85432
+            </button>
+        </div>
+    </div>
+
+    <!-- 금요일 -->
+    <div class="day-card">
+        <div class="day-header">금요일</div>
+        <div class="day-content" style="background: #145454;">
+            <div class="color-sample" style="background: #F8F6FA; color: #241F2B;">
+                <span class="color-label">White (게임박스)</span>
+                <span class="color-code">#F8F6FA</span>
+            </div>
+            <div class="color-sample" style="background: #5FA8D3; color: #241F2B;">
+                <span class="color-label">주조색</span>
+                <span class="color-code">#5FA8D3</span>
+            </div>
+            <button class="button-sample" style="background: #C8A24A; color: #F8F6FA;">
+                포인트 버튼 #C8A24A
+            </button>
+        </div>
+    </div>
+
+    <!-- 토요일 -->
+    <div class="day-card">
+        <div class="day-header">토요일</div>
+        <div class="day-content" style="background: #145454;">
+            <div class="color-sample" style="background: #F8F6FA; color: #241F2B;">
+                <span class="color-label">White (게임박스)</span>
+                <span class="color-code">#F8F6FA</span>
+            </div>
+            <div class="color-sample" style="background: #E07A6F; color: #241F2B;">
+                <span class="color-label">주조색</span>
+                <span class="color-code">#E07A6F</span>
+            </div>
+            <button class="button-sample" style="background: #9B4A4A; color: #F8F6FA;">
+                포인트 버튼 #9B4A4A
+            </button>
+        </div>
+    </div>
+
+    <!-- 일요일 -->
+    <div class="day-card">
+        <div class="day-header">일요일</div>
+        <div class="day-content" style="background: #145454;">
+            <div class="color-sample" style="background: #F8F6FA; color: #241F2B;">
+                <span class="color-label">White (게임박스)</span>
+                <span class="color-code">#F8F6FA</span>
+            </div>
+            <div class="color-sample" style="background: #9A8FBF; color: #241F2B;">
+                <span class="color-label">주조색</span>
+                <span class="color-code">#9A8FBF</span>
+            </div>
+            <button class="button-sample" style="background: #4E3F73; color: #F8F6FA;">
+                포인트 버튼 #4E3F73
+            </button>
+        </div>
+    </div>
+</div>
+```
+
+</body>
+</html>

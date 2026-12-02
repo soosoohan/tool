@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>카드 텍스트 합성 툴</title>
+<style>
+  body {
+    font-family: -apple-system, sans-serif;
+    background: #f2f2f2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 20px;
+    margin: 0;
+  }
+  #canvasWrap {
+    position: relative;
+    width: 400px;
+    height: 600px;
+    background: #ddd repeating-conic-gradient(#ccc 0% 25%, #ddd 0% 50%) 50% / 20px 20px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+  }
+  #mainCanvas {
+    width: 400px;
+    height: 600px;
+    display: block;
+    cursor: default;
+  }
+  #panel {
+    width: 320px;
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-height: 640px;
+    overflow-y: auto;
+  }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  h3 { font-size: 13px; margin: 16px 0 8px; color: #555; border-top: 1px solid #eee; padding-top: 12px;}
+  label { font-size: 12px; color: #444; display: block; margin-top: 8px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%; box-sizing: border-box; padding: 6px; margin-top: 3px;
+    border: 1px solid #ccc; border-radius: 6px; font-size: 13px;
+  }
+  input[type="range"] { width: 100%; margin-top: 3px; }
+  input[type="color"] { width: 100%; height: 32px; border: none; padding: 0; margin-top: 3px; }
+  button {
+    padding: 7px 12px; border: none; border-radius: 6px; background: #444; color: white;
+    font-size: 12px; cursor: pointer; margin-top: 6px; margin-right: 6px;
+  }
+  button.secondary { background: #999; }
+  button.danger { background: #c0392b; }
+  #textList { margin-top: 10px; }
+  .textItem {
+    padding: 6px 8px; margin-bottom: 4px; border-radius: 6px; font-size: 12px;
+    background: #f0f0f0; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .textItem.active { background: #333; color: white; }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  #exportBtn { background: #2d7a3a; width: 100%; padding: 10px; font-size: 14px; margin-top: 14px; }
+  #uploadBtn { width: 100%; }
+  .hint { font-size: 11px; color: #888; margin-top: 4px; }
+  .smallbtns { display: flex; gap: 4px; margin-top: 6px; }
+  .smallbtns button { flex: 1; margin: 0; padding: 5px; }
+</style>
+</head>
+<body>
+
+<div id="canvasWrap">
+  <canvas id="mainCanvas" width="400" height="600"></canvas>
+</div>
+
+<div id="panel">
+  <h2>🖼️ 카드 텍스트 합성 (400×600)</h2>
+
+  <label>배경 이미지 업로드</label>
+  <input type="file" id="uploadBtn" accept="image/*">
+  <div class="hint">이미지는 자동으로 400×600에 꽉 차게(cover) 맞춰집니다.</div>
+
+  <div class="row">
+    <div><button id="addTextBtn">+ 텍스트 추가</button></div>
+    <div><button id="dupTextBtn" class="secondary">복제</button></div>
+  </div>
+
+  <div id="textList"></div>
+
+  <div id="editArea" style="display:none;">
+    <h3>선택된 텍스트 편집</h3>
+
+    <label>내용 (줄바꿈 가능)</label>
+    <textarea id="tContent" rows="2" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #ccc; border-radius:6px; font-size:13px;"></textarea>
+
+    <div class="row">
+      <div>
+        <label>폰트</label>
+        <select id="tFont">
+          <option value="'Noto Sans KR', sans-serif">Noto Sans KR (고딕)</option>
+          <option value="'Nanum Myeongjo', serif">Nanum Myeongjo (명조)</option>
+          <option value="'Nanum Pen Script', cursive">Nanum Pen Script (손글씨)</option>
+          <option value="'Black Han Sans', sans-serif">Black Han Sans (굵은 헤드라인)</option>
+          <option value="'Jua', sans-serif">Jua (둥근 귀여운)</option>
+          <option value="Georgia, serif">Georgia (영문 세리프)</option>
+          <option value="'Arial Black', sans-serif">Arial Black (영문 굵게)</option>
+          <option value="'Courier New', monospace">Courier New (타자기)</option>
+        </select>
+      </div>
+      <div>
+        <label>굵기</label>
+        <select id="tWeight">
+          <option value="400">보통</option>
+          <option value="700">굵게</option>
+          <option value="900">매우 굵게</option>
+        </select>
+      </div>
+    </div>
+
+    <label>크기: <span id="tSizeVal">32</span>px</label>
+    <input type="range" id="tSize" min="10" max="90" value="32">
+
+    <label>줄 간격: <span id="tLineHeightVal">1.2</span></label>
+    <input type="range" id="tLineHeight" min="0.8" max="2" step="0.05" value="1.2">
+
+    <div class="row">
+      <div>
+        <label>글자색</label>
+        <input type="color" id="tColor" value="#ffffff">
+      </div>
+      <div>
+        <label>정렬</label>
+        <select id="tAlign">
+          <option value="center">가운데</option>
+          <option value="left">왼쪽</option>
+          <option value="right">오른쪽</option>
+        </select>
+      </div>
+    </div>
+
+    <h3>위치</h3>
+    <label>가로 X: <span id="tXVal">200</span></label>
+    <input type="range" id="tX" min="0" max="400" value="200">
+    <label>세로 Y: <span id="tYVal">100</span></label>
+    <input type="range" id="tY" min="0" max="600" value="100">
+    <div class="hint">캔버스에서 텍스트를 직접 드래그해도 이동됩니다.</div>
+
+    <h3>그림자 / 외곽선 (가독성용)</h3>
+    <div class="row">
+      <div>
+        <label>그림자 세기: <span id="tShadowVal">6</span></label>
+        <input type="range" id="tShadow" min="0" max="20" value="6">
+      </div>
+      <div>
+        <label>그림자 색</label>
+        <input type="color" id="tShadowColor" value="#000000">
+      </div>
+    </div>
+    <label>외곽선 두께: <span id="tStrokeVal">0</span>px</label>
+    <input type="range" id="tStroke" min="0" max="6" value="0">
+    <label>외곽선 색</label>
+    <input type="color" id="tStrokeColor" value="#000000">
+
+    <div class="smallbtns">
+      <button id="deleteTextBtn" class="danger">이 텍스트 삭제</button>
+    </div>
+  </div>
+
+  <button id="exportBtn">📥 PNG로 내보내기</button>
+</div>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
+
+<script>
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+const W = 400, H = 600;
+
+let bgImage = null;
+let texts = [];
+let activeId = null;
+let dragging = false;
+let dragOffset = {x:0, y:0};
+
+function uid() { return Math.random().toString(36).slice(2, 9); }
+
+function addText(initial) {
+  const t = Object.assign({
+    id: uid(),
+    content: '새 텍스트',
+    font: "'Noto Sans KR', sans-serif",
+    weight: '700',
+    size: 32,
+    lineHeight: 1.2,
+    color: '#ffffff',
+    align: 'center',
+    x: 200,
+    y: 100,
+    shadow: 6,
+    shadowColor: '#000000',
+    stroke: 0,
+    strokeColor: '#000000'
+  }, initial || {});
+  texts.push(t);
+  activeId = t.id;
+  renderList();
+  renderEditArea();
+  draw();
+}
+
+function renderList() {
+  const list = document.getElementById('textList');
+  list.innerHTML = '';
+  texts.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'textItem' + (t.id === activeId ? ' active' : '');
+    div.textContent = (t.content.split('\n')[0] || '(빈 텍스트)').slice(0, 20);
+    div.onclick = () => { activeId = t.id; renderList(); renderEditArea(); draw(); };
+    list.appendChild(div);
+  });
+}
+
+function getActive() { return texts.find(t => t.id === activeId); }
+
+function renderEditArea() {
+  const t = getActive();
+  const area = document.getElementById('editArea');
+  if (!t) { area.style.display = 'none'; return; }
+  area.style.display = 'block';
+  document.getElementById('tContent').value = t.content;
+  document.getElementById('tFont').value = t.font;
+  document.getElementById('tWeight').value = t.weight;
+  document.getElementById('tSize').value = t.size;
+  document.getElementById('tSizeVal').textContent = t.size;
+  document.getElementById('tLineHeight').value = t.lineHeight;
+  document.getElementById('tLineHeightVal').textContent = t.lineHeight;
+  document.getElementById('tColor').value = t.color;
+  document.getElementById('tAlign').value = t.align;
+  document.getElementById('tX').value = t.x;
+  document.getElementById('tXVal').textContent = Math.round(t.x);
+  document.getElementById('tY').value = t.y;
+  document.getElementById('tYVal').textContent = Math.round(t.y);
+  document.getElementById('tShadow').value = t.shadow;
+  document.getElementById('tShadowVal').textContent = t.shadow;
+  document.getElementById('tShadowColor').value = t.shadowColor;
+  document.getElementById('tStroke').value = t.stroke;
+  document.getElementById('tStrokeVal').textContent = t.stroke;
+  document.getElementById('tStrokeColor').value = t.strokeColor;
+}
+
+function bindField(id, prop, isNumber, after) {
+  document.getElementById(id).addEventListener('input', (e) => {
+    const t = getActive();
+    if (!t) return;
+    t[prop] = isNumber ? parseFloat(e.target.value) : e.target.value;
+    if (after) after(t, e.target.value);
+    draw();
+  });
+}
+
+bindField('tContent', 'content', false);
+bindField('tFont', 'font', false);
+bindField('tWeight', 'weight', false);
+bindField('tSize', 'size', true, (t,v) => document.getElementById('tSizeVal').textContent = v);
+bindField('tLineHeight', 'lineHeight', true, (t,v) => document.getElementById('tLineHeightVal').textContent = v);
+bindField('tColor', 'color', false);
+bindField('tAlign', 'align', false);
+bindField('tX', 'x', true, (t,v) => document.getElementById('tXVal').textContent = Math.round(v));
+bindField('tY', 'y', true, (t,v) => document.getElementById('tYVal').textContent = Math.round(v));
+bindField('tShadow', 'shadow', true, (t,v) => document.getElementById('tShadowVal').textContent = v);
+bindField('tShadowColor', 'shadowColor', false);
+bindField('tStroke', 'stroke', true, (t,v) => document.getElementById('tStrokeVal').textContent = v);
+bindField('tStrokeColor', 'strokeColor', false);
+
+document.getElementById('addTextBtn').onclick = () => addText();
+document.getElementById('dupTextBtn').onclick = () => {
+  const t = getActive();
+  if (!t) return;
+  const copy = Object.assign({}, t, { id: uid(), x: t.x + 10, y: t.y + 10 });
+  texts.push(copy);
+  activeId = copy.id;
+  renderList(); renderEditArea(); draw();
+};
+document.getElementById('deleteTextBtn').onclick = () => {
+  texts = texts.filter(t => t.id !== activeId);
+  activeId = texts.length ? texts[texts.length-1].id : null;
+  renderList(); renderEditArea(); draw();
+};
+
+document.getElementById('uploadBtn').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => { bgImage = img; draw(); };
+  img.src = URL.createObjectURL(file);
+});
+
+function drawBackground() {
+  if (!bgImage) {
+    ctx.fillStyle = '#e8e8e8';
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#999';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('배경 이미지를 업로드하세요', W/2, H/2);
+    return;
+  }
+  const ir = bgImage.width / bgImage.height;
+  const cr = W / H;
+  let dw, dh, dx, dy;
+  if (ir > cr) {
+    dh = H; dw = H * ir; dx = (W - dw)/2; dy = 0;
+  } else {
+    dw = W; dh = W / ir; dx = 0; dy = (H - dh)/2;
+  }
+  ctx.drawImage(bgImage, dx, dy, dw, dh);
+}
+
+function drawText(t) {
+  ctx.save();
+  ctx.font = `${t.weight} ${t.size}px ${t.font}`;
+  ctx.textAlign = t.align;
+  ctx.textBaseline = 'middle';
+  if (t.shadow > 0) {
+    ctx.shadowColor = t.shadowColor;
+    ctx.shadowBlur = t.shadow;
+    ctx.shadowOffsetY = t.shadow / 3;
+  }
+  const lines = t.content.split('\n');
+  const lh = t.size * t.lineHeight;
+  const totalH = lh * (lines.length - 1);
+  lines.forEach((line, i) => {
+    const ly = t.y - totalH/2 + i*lh;
+    if (t.stroke > 0) {
+      ctx.lineWidth = t.stroke;
+      ctx.strokeStyle = t.strokeColor;
+      ctx.strokeText(line, t.x, ly);
+    }
+    ctx.fillStyle = t.color;
+    ctx.fillText(line, t.x, ly);
+  });
+  ctx.restore();
+}
+
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  drawBackground();
+  texts.forEach(drawText);
+  const t = getActive();
+  if (t) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,150,255,0.6)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4,3]);
+    const approxW = Math.max(...t.content.split('\n').map(l => l.length)) * t.size * 0.55;
+    const approxH = t.size * t.lineHeight * t.content.split('\n').length;
+    ctx.strokeRect(t.x - approxW/2, t.y - approxH/2, approxW, approxH);
+    ctx.restore();
+  }
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (W/rect.width);
+  const my = (e.clientY - rect.top) * (H/rect.height);
+  for (let i = texts.length - 1; i >= 0; i--) {
+    const t = texts[i];
+    const approxW = Math.max(...t.content.split('\n').map(l => l.length)) * t.size * 0.55;
+    const approxH = t.size * t.lineHeight * t.content.split('\n').length;
+    if (mx > t.x - approxW/2 && mx < t.x + approxW/2 && my > t.y - approxH/2 && my < t.y + approxH/2) {
+      activeId = t.id;
+      dragging = true;
+      dragOffset = { x: mx - t.x, y: my - t.y };
+      renderList(); renderEditArea(); draw();
+      return;
+    }
+  }
+});
+canvas.addEventListener('mousemove', (e) => {
+  if (!dragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (W/rect.width);
+  const my = (e.clientY - rect.top) * (H/rect.height);
+  const t = getActive();
+  if (!t) return;
+  t.x = Math.max(0, Math.min(W, mx - dragOffset.x));
+  t.y = Math.max(0, Math.min(H, my - dragOffset.y));
+  document.getElementById('tX').value = t.x;
+  document.getElementById('tXVal').textContent = Math.round(t.x);
+  document.getElementById('tY').value = t.y;
+  document.getElementById('tYVal').textContent = Math.round(t.y);
+  draw();
+});
+window.addEventListener('mouseup', () => dragging = false);
+
+document.getElementById('exportBtn').onclick = () => {
+  const link = document.createElement('a');
+  link.download = 'card-400x600.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+};
+
+addText({ content: 'Worpuzz mini\n워퍼즈 미니', size: 28, y: 90, shadow: 8 });
+addText({ content: 'Dig it, Mine it, Word it!', size: 16, y: 480, weight: '400', shadow: 5 });
+activeId = texts[0].id;
+renderList(); renderEditArea(); draw();
+</script>
+</body>
+</html>

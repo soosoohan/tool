@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>하루모음 워드풀 생성기</title>
+<style>
+  body { font-family: 'Malgun Gothic', sans-serif; background:#145454; color:#B9E5E8; padding:20px; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  textarea { width:100%; height:160px; font-size:0.95em; padding:10px; border-radius:8px; border:none; font-family:monospace; }
+  .btn { background:#7AB2D3; color:white; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-size:1em; margin-top:10px; margin-right:8px; }
+  .btn:hover { background:#4A628A; }
+  #output { width:100%; height:340px; font-family:monospace; font-size:0.9em; padding:10px; border-radius:8px; border:none; margin-top:10px; }
+  label { display:block; margin-top:14px; font-size:0.95em; }
+  input[type="date"] { padding:6px; border-radius:6px; border:none; margin-left:8px; }
+  #errorMsg { color:#ffb3b3; margin-top:8px; }
+  #count { margin-top:8px; font-size:0.9em; color:#B9E5E8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>하루모음 워드풀 생성기</h2>
+  <p>모음퀴즈/모음사전/모음스쿨에서 고른 <code>{ "text": ..., "hint": ... }</code> 줄들을 그대로 복사해서 아래에 붙여넣으세요. 앞뒤에 대괄호나 콤마가 있어도 상관없어요. (입력 순서가 가나다순이라도 자동으로 섞어서 출력합니다)</p>
+
+  <textarea id="rawInput" placeholder='{ "text": "마음은 보이지 않아도 느껴져요", "hint": "눈에 안 보이는 온기" },
+{ "text": "마음은 전해진다고 믿어요", "hint": "진심은 닿는다" },
+{ "text": "마음이 따뜻해졌어요", "hint": "감정 변화" },'></textarea>
+
+  <label>시작 날짜: <input type="date" id="startDate" value="2026-08-01"></label>
+  <button class="btn" id="btnParse">불러오기 &amp; 섞어서 생성</button>
+  <div id="errorMsg"></div>
+  <div id="count"></div>
+
+  <div id="outputArea" style="display:none;">
+    <label>완성된 schedule 배열 (복사해서 그대로 붙여넣으세요):</label>
+    <textarea id="output" readonly></textarea>
+    <button class="btn" id="btnCopy">복사하기</button>
+  </div>
+</div>
+
+<script>
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function parseAndBuild() {
+  const raw = document.getElementById('rawInput').value;
+  const errorEl = document.getElementById('errorMsg');
+  const countEl = document.getElementById('count');
+  errorEl.textContent = '';
+  countEl.textContent = '';
+
+  const regex = /\{\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"hint"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}/g;
+  const found = [];
+  let match;
+  while ((match = regex.exec(raw)) !== null) {
+    found.push({
+      text: match[1].replace(/\\"/g, '"'),
+      hint: match[2].replace(/\\"/g, '"')
+    });
+  }
+
+  if (found.length === 0) {
+    errorEl.textContent = '문장을 찾지 못했어요. { "text": "...", "hint": "..." } 형식인지 확인해주세요.';
+    document.getElementById('outputArea').style.display = 'none';
+    return;
+  }
+
+  const items = shuffle(found);
+
+  const startDate = document.getElementById('startDate').value;
+  const [y, m, d] = startDate.split('-').map(Number);
+  const base = new Date(Date.UTC(y, m - 1, d));
+
+  const schedule = items.map((item, i) => {
+    const dt = new Date(base);
+    dt.setUTCDate(base.getUTCDate() + i);
+    const dateStr = dt.toISOString().slice(0, 10);
+    const text = item.text.replace(/"/g, '\\"');
+    const hint = item.hint.replace(/"/g, '\\"');
+    return `  { date: "${dateStr}", sentence: "${text}", hint: "${hint}" }`;
+  });
+
+  document.getElementById('output').value =
+    'const schedule = [\n' + schedule.join(',\n') + '\n];';
+  document.getElementById('outputArea').style.display = 'block';
+  countEl.textContent = `총 ${items.length}개, 섞어서 생성 완료`;
+}
+
+document.getElementById('btnParse').addEventListener('click', parseAndBuild);
+document.getElementById('btnCopy').addEventListener('click', () => {
+  const out = document.getElementById('output');
+  out.select();
+  document.execCommand('copy');
+  alert('복사되었습니다!');
+});
+</script>
+</body>
+</html>

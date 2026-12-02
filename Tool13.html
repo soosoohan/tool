@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>워드풀 카운터</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            display: none;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .result h2 {
+            color: #333;
+            margin: 0;
+        }
+        .copy-btn {
+            width: auto;
+            padding: 8px 20px;
+            margin: 0;
+            background-color: #2196F3;
+            font-size: 14px;
+        }
+        .copy-btn:hover {
+            background-color: #0b7dda;
+        }
+        .copy-btn.copied {
+            background-color: #4CAF50;
+        }
+        .count-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-left: 4px solid #4CAF50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-top: 15px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .error {
+            color: #f44336;
+            padding: 15px;
+            background: #ffebee;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+        .placeholder {
+            color: #999;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        .allocation {
+            margin-top: 35px;
+            padding: 20px;
+            background-color: #fff8e1;
+            border-radius: 8px;
+            border: 1px solid #ffe082;
+        }
+        .allocation h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .target-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .target-box input {
+            width: 80px;
+            padding: 8px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .allocation-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        .allocation-table th,
+        .allocation-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        .allocation-table th {
+            background-color: #f5f5f5;
+        }
+        .allocation-total {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .allocation-total.warning {
+            background-color: #ffebee;
+            color: #d32f2f;
+        }
+        .complete-btn {
+            background-color: #673AB7;
+        }
+        .complete-btn:hover {
+            background-color: #512DA8;
+        }
+        .json-result {
+            margin-top: 20px;
+            display: none;
+        }
+        .json-result textarea {
+            height: 180px;
+            background-color: #272822;
+            color: #f8f8f2;
+        }
+        .json-copy-btn {
+            background-color: #2196F3;
+        }
+        .json-copy-btn.copied {
+            background-color: #4CAF50;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            .allocation-table { font-size: 14px; }
+            .allocation-table th, .allocation-table td { padding: 7px 3px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🔢 클로드가 완성한 워드풀 단어 카운터</h1>
+
+    <div class="placeholder">워드풀 데이터를 붙여넣으세요 (JSON 형식)</div>
+
+    <textarea id="wordPoolInput" placeholder='{
+  "3": ["ADD","AGE","AGO","YOU"],
+  "4": ["ALSO","AREA","AUNT","AWAY"],
+  "5": ["ABOUT","ABOVE","ACTOR"]
+}'></textarea>
+    <div id="inputChangedMsg" style="display:none; margin-top:10px; padding:10px; background:#fff3cd; color:#856404; border-radius:5px; font-size:14px;">
+        ⚠️ 워드풀이 수정되었습니다. 배정기준을 다시 계산해주세요.
+    </div>
+
+    <button onclick="countWords()">단어 개수 세기</button>
+
+    <div class="error" id="errorMsg"></div>
+
+    <div class="result" id="result">
+
+        <div class="result-header">
+            <h2>📊 결과</h2>
+            <button class="copy-btn" id="copyBtn" onclick="copyResult()">📋 복사하기</button>
+        </div>
+
+        <div id="countList"></div>
+        <div class="total" id="total"></div>
+
+        <div class="allocation">
+
+            <h2>🎯 워퍼즈 배정 기준</h2>
+
+            <div class="target-box">
+                <span>목표 글자 수:</span>
+                <input type="number" id="targetLetters" value="128" min="1" onchange="calculateAllocation()">
+                <span>글자</span>
+            </div>
+
+            <table class="allocation-table">
+                <thead>
+                    <tr>
+                        <th>글자 수</th>
+                        <th>현재 단어 수</th>
+                        <th>배정할 단어</th>
+                        <th>바람직한 단어 수</th>
+                    </tr>
+                </thead>
+                <tbody id="allocationBody"></tbody>
+            </table>
+
+            <div class="allocation-total" id="allocationTotal">총 0개 단어 / 0글자</div>
+
+            <button class="complete-btn" onclick="completeAllocation()">✅ 배정완료</button>
+
+            <div class="json-result" id="jsonResult">
+                <h3>📦 배정 결과 JSON</h3>
+                <textarea id="jsonOutput" readonly></textarea>
+                <button class="json-copy-btn" id="jsonCopyBtn" onclick="copyJSON()">📋 JSON 복사하기</button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let resultText = '';
+let currentCounts = {};
+let currentAllocation = {};
+
+function countWords() {
+
+    const input = document.getElementById('wordPoolInput').value;
+    const errorMsg = document.getElementById('errorMsg');
+    const result = document.getElementById('result');
+    const countList = document.getElementById('countList');
+    const total = document.getElementById('total');
+    const copyBtn = document.getElementById('copyBtn');
+
+    errorMsg.style.display = 'none';
+    errorMsg.textContent = '';
+    copyBtn.textContent = '📋 복사하기';
+    copyBtn.classList.remove('copied');
+
+    try {
+
+        const wordPool = JSON.parse(input);
+
+        let totalWords = 0;
+        let html = '';
+        let textResult = '\n\n';
+
+        currentCounts = {};
+
+        const sortedKeys = Object.keys(wordPool).sort((a, b) => Number(a) - Number(b));
+
+        sortedKeys.forEach(length => {
+            const count = wordPool[length].length;
+            currentCounts[length] = count;
+            totalWords += count;
+
+            html += `
+                <div class="count-item">
+                    <span><strong>${length}글자</strong></span>
+                    <span><strong>${count}개</strong></span>
+                </div>
+            `;
+
+            textResult += `${length}글자: ${count}개\n`;
+        });
+
+        textResult += `\n전체 단어 수: ${totalWords}개`;
+        resultText = textResult;
+
+        countList.innerHTML = html;
+        total.textContent = `전체 단어 수: ${totalWords}개`;
+        result.style.display = 'block';
+
+        document.getElementById('inputChangedMsg').style.display = 'none';
+
+        calculateAllocation();
+
+    } catch (e) {
+
+        errorMsg.textContent = '❌ 올바른 JSON 형식이 아닙니다. 다시 확인해주세요.';
+        errorMsg.style.display = 'block';
+        result.style.display = 'none';
+
+    }
+
+}
+
+function calculateAllocation() {
+
+    const target = Number(document.getElementById('targetLetters').value);
+    const lengths = Object.keys(currentCounts).sort((a, b) => Number(a) - Number(b));
+
+    if (!lengths.length || target <= 0) return;
+
+    const poolTotal = lengths.reduce((sum, length) => sum + currentCounts[length], 0);
+
+    const ratios = {};
+    lengths.forEach(length => {
+        ratios[length] = currentCounts[length] / poolTotal;
+    });
+
+    const minLetters = target - 2;
+    const maxLetters = target + 2;
+
+    let best = null;
+
+    function search(index, allocation, letters) {
+
+        if (letters > maxLetters) return;
+
+        if (index === lengths.length) {
+
+            if (letters < minLetters || letters > maxLetters) return;
+
+            const totalAllocated = Object.values(allocation).reduce((a, b) => a + b, 0);
+            if (totalAllocated === 0) return;
+
+            let error = 0;
+            lengths.forEach(length => {
+                const actualRatio = allocation[length] / totalAllocated;
+                error += Math.pow(actualRatio - ratios[length], 2);
+            });
+
+            const distance = Math.abs(letters - target);
+            const score = error * 1000 + distance * 0.001;
+
+            if (best === null || score < best.score) {
+                best = { allocation: { ...allocation }, letters: letters, score: score };
+            }
+
+            return;
+        }
+
+        const length = Number(lengths[index]);
+        const maxCount = currentCounts[lengths[index]];
+
+        for (let count = 0; count <= maxCount; count++) {
+            const newLetters = letters + length * count;
+            if (newLetters > maxLetters) break;
+            allocation[lengths[index]] = count;
+            search(index + 1, allocation, newLetters);
+        }
+
+    }
+
+    search(0, {}, 0);
+
+    if (!best) return;
+
+    currentAllocation = best.allocation;
+
+    const totalAllocated = lengths.reduce((sum, len) => sum + best.allocation[len], 0);
+
+    const body = document.getElementById('allocationBody');
+    body.innerHTML = '';
+
+    let totalLetters = 0;
+
+    lengths.forEach(length => {
+
+        const allocation = best.allocation[length];
+        const letters = Number(length) * allocation;
+        totalLetters += letters;
+
+        const desiredCount = totalAllocated > 0
+            ? Math.round(poolTotal * allocation / totalAllocated)
+            : 0;
+
+        body.innerHTML += `
+            <tr>
+                <td><strong>${length}글자</strong></td>
+                <td>${currentCounts[length]}개</td>
+                <td>${allocation}개</td>
+                <td>${desiredCount}개</td>
+            </tr>
+        `;
+
+    });
+
+    const totalDisplay = document.getElementById('allocationTotal');
+    totalDisplay.textContent = `총 ${totalAllocated}개 단어 / ${totalLetters}글자`;
+
+    const difference = totalLetters - target;
+
+    if (totalLetters >= target - 2 && totalLetters <= target + 2) {
+        totalDisplay.classList.remove('warning');
+        totalDisplay.textContent += '  ✅ 적정 범위';
+    } else {
+        totalDisplay.classList.add('warning');
+        if (difference > 0) {
+            totalDisplay.textContent += `  ⚠️ 목표보다 ${difference}글자 많음`;
+        } else {
+            totalDisplay.textContent += `  ⚠️ 목표보다 ${Math.abs(difference)}글자 부족`;
+        }
+    }
+
+}
+
+function completeAllocation() {
+
+    const json = JSON.stringify(currentAllocation, null, 2);
+    document.getElementById('jsonOutput').value = json;
+    document.getElementById('jsonResult').style.display = 'block';
+
+    document.getElementById('jsonResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+}
+
+function copyJSON() {
+
+    const output = document.getElementById('jsonOutput');
+    const button = document.getElementById('jsonCopyBtn');
+
+    navigator.clipboard.writeText(output.value).then(() => {
+        button.textContent = '✅ JSON 복사완료!';
+        button.classList.add('copied');
+        setTimeout(() => {
+            button.textContent = '📋 JSON 복사하기';
+            button.classList.remove('copied');
+        }, 2000);
+    }).catch(() => {
+        alert('복사에 실패했습니다.');
+    });
+
+}
+
+function copyResult() {
+
+    const copyBtn = document.getElementById('copyBtn');
+
+    navigator.clipboard.writeText(resultText).then(() => {
+        copyBtn.textContent = '✅ 복사완료!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+            copyBtn.textContent = '📋 복사하기';
+            copyBtn.classList.remove('copied');
+        }, 2000);
+    }).catch(err => {
+        alert('복사에 실패했습니다.');
+        console.error('복사 실패:', err);
+    });
+
+}
+
+document.getElementById('wordPoolInput').addEventListener('input', function() {
+
+    document.getElementById('allocationBody').innerHTML = '';
+    document.getElementById('allocationTotal').textContent = '워드풀을 수정했습니다. 다시 단어 개수를 세어주세요.';
+    document.getElementById('allocationTotal').classList.remove('warning');
+
+    document.getElementById('jsonResult').style.display = 'none';
+    document.getElementById('jsonOutput').value = '';
+
+    document.getElementById('inputChangedMsg').style.display = 'block';
+
+});
+</script>
+
+</body>
+</html>

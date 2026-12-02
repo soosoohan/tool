@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>글자수별 단어분류기 (CSV형식)</title>
+<style>
+  body{margin:0;background:#0b1520;color:#eaf2ff;font-family:system-ui,sans-serif}
+  .wrap{max-width:980px;margin:auto;padding:20px}
+  h1{font-size:22px;margin:0 0 14px}
+  .card{background:#0f1e2d;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px}
+  textarea{width:100%;min-height:220px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+           background:#0e1a28;color:#eaf2ff;padding:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:#6ee7ff;color:#002033}
+  .ghost{background:transparent;color:#9db3c7;border:1px dashed rgba(255,255,255,.25)}
+  .muted{color:#9db3c7;font-size:14px}
+  .mono{white-space:pre-wrap;background:#0e1a28;border:1px solid rgba(255,255,255,.12);
+        border-radius:12px;padding:12px;min-height:140px}
+  .counts{color:#b8d8ff;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>글자수별 단어분류기 (CSV 형식)</h1>
+  <div class="card">
+    <p class="muted">워드풀을 붙여넣고 “분류하기”를 누르세요.<br>
+    <strong>중복 제거 → 가나다 정렬 → 글자수별 묶기</strong><br>
+    같은 글자수 그룹은 <code>"단어1","단어2","단어3"</code> 형식으로 출력합니다.</p>
+    <textarea id="src" placeholder="예) 가, 나, 다
+가
+나다
+라
+마
+가
+..."></textarea>
+    <div class="row">
+      <label class="muted"><input type="checkbox" id="keepNonHangul"> 비한글(영문/숫자 등)도 포함</label>
+      <button id="run">분류하기</button>
+      <button id="copy" class="ghost">복사</button>
+      <button id="download" class="ghost">TXT 저장</button>
+    </div>
+    <div id="out" class="mono"></div>
+    <div id="counts" class="counts"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const srcEl = $("#src"), outEl = $("#out"), countsEl = $("#counts");
+  const runBtn = $("#run"), copyBtn = $("#copy"), dlBtn = $("#download"), keepNonHangul = $("#keepNonHangul");
+
+  function tokenize(text, keepAll){
+    let raw = text
+      .normalize("NFC")
+      .split(/[,\n\r\t; ]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    if (!keepAll){
+      raw = raw.filter(s => /^[가-힣]+$/.test(s));
+    }
+    return raw;
+  }
+
+  function uniqueAndSortKorean(words){
+    const uniq = Array.from(new Set(words));
+    uniq.sort((a,b)=> a.localeCompare(b, 'ko-KR'));
+    return uniq;
+  }
+
+  function groupByLength(words){
+    const map = new Map();
+    for (const w of words){
+      const len = [...w].length;
+      if (!map.has(len)) map.set(len, []);
+      map.get(len).push(w);
+    }
+    for (const [len, arr] of map) arr.sort((a,b)=>a.localeCompare(b,'ko-KR'));
+    return new Map([...map.entries()].sort((a,b)=>a[0]-b[0]));
+  }
+
+  // --- 수정된 부분: CSV 스타일 묶음 ---
+  function buildOutputByLen(groups){
+    const lines = [];
+    for (const [len, arr] of groups.entries()){
+      const quoted = arr.map(w=>`"${w}"`).join(",");
+      lines.push(quoted);
+    }
+    return lines.join('\n');
+  }
+
+  function summarize(groups){
+    const parts = [];
+    let total = 0;
+    for (const [len, arr] of groups.entries()){
+      parts.push(`${len}글자: ${arr.length}개`);
+      total += arr.length;
+    }
+    return `총 ${total}개 · ` + parts.join(' · ');
+  }
+
+  function run(){
+    const tokens = tokenize(srcEl.value, keepNonHangul.checked);
+    const sorted = uniqueAndSortKorean(tokens);
+    const grouped = groupByLength(sorted);
+    outEl.textContent = buildOutputByLen(grouped);
+    countsEl.textContent = summarize(grouped);
+  }
+
+  function copyOut(){
+    const txt = outEl.textContent || '';
+    navigator.clipboard.writeText(txt).then(()=> {
+      copyBtn.textContent = "복사됨!";
+      setTimeout(()=> copyBtn.textContent = "복사", 900);
+    });
+  }
+
+  function downloadTxt(){
+    const blob = new Blob([outEl.textContent || ''], {type: 'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = '분류결과.csv';
+    document.body.appendChild(a); a.click();
+    URL.revokeObjectURL(url); a.remove();
+  }
+
+  runBtn.addEventListener('click', run);
+  copyBtn.addEventListener('click', copyOut);
+  dlBtn.addEventListener('click', downloadTxt);
+})();
+</script>
+</body>
+</html>
