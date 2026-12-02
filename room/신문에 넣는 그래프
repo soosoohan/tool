@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>수수랜드 성장 그래프 미리보기</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-adapter-date-fns/3.0.0/chartjs-adapter-date-fns.bundle.min.js"></script>
+<style>
+  :root{--paper:#fff8ef;--frame:#e9dccb;--ink:#222;--muted:#7a6c5b;--dot:#c9b79e}
+  body{margin:0;background:#faf7f3;color:var(--ink);font-family:system-ui,apple-system,Segoe UI,Roboto,sans-serif;font-size:18px;}
+  .wrap{max-width:600px;margin:auto;padding:18px}
+  .card{background:#fff;border:1px solid var(--frame);border-radius:12px;padding:16px;margin:10px 0}
+  .section-title{margin:0 0 12px;font-size:20px;font-weight:800;color:#4a3c2b}
+  .chart-wrap{position:relative;width:100%;height:280px;}
+  .legend-box{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:13px;color:var(--muted)}
+  .legend-item{display:flex;align-items:center;gap:5px}
+  .legend-dot{width:10px;height:10px;border-radius:50%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ✅ 신문 HTML에 삽입할 섹션 시작 -->
+
+<section class="card" id="growth-chart">
+  <div class="section-title">📈 수수랜드 사용자 성장</div>
+  <div class="chart-wrap">
+    <canvas id="growthCanvas"></canvas>
+  </div>
+  <div class="legend-box">
+    <div class="legend-item"><div class="legend-dot" style="background:#a07850"></div>사용자 수</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e07b39"></div>게임·서비스 출시</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4a8c6f"></div>저작권·도메인</div>
+  </div>
+</section>
+<!-- ✅ 신문 HTML에 삽입할 섹션 끝 -->
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-adapter-date-fns/3.0.0/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+<script>
+// ── 사용자 수 달성 데이터 ──
+const userData = [
+  { x: "2025-07-30", y: 100 },
+  { x: "2025-08-19", y: 200 },
+  { x: "2025-09-03", y: 300 },
+  { x: "2025-09-18", y: 400 },
+  { x: "2025-10-05", y: 500 },
+  { x: "2025-10-16", y: 600 },
+  { x: "2025-11-01", y: 700 },
+  { x: "2025-11-19", y: 800 },
+  { x: "2025-12-04", y: 900 },
+  { x: "2025-12-13", y: 1000 },
+  { x: "2025-12-27", y: 1100 },
+  { x: "2026-01-07", y: 1200 },
+  { x: "2026-01-25", y: 1300 },
+  { x: "2026-02-11", y: 1400 },
+  { x: "2026-02-25", y: 1500 },
+  { x: "2026-03-26", y: 1600 },
+  { x: "2026-04-07", y: 1700 },
+  { x: "2026-04-09", y: 1800 },
+];
+
+// ── 마일스톤: 게임·서비스 출시 ──
+const launchEvents = [
+  { x: "2025-07-18", y: 80,  label: "수수랜드 공개" },
+  { x: "2025-08-02", y: 170, label: "오목 배포" },
+  { x: "2025-08-11", y: 185, label: "숫자야구 배포" },
+  { x: "2025-12-02", y: 890, label: "워퍼즈 브리즈 출시" },
+  { x: "2026-01-02", y: 1180, label: "트리테라 출시" },
+  { x: "2026-01-18", y: 1250, label: "모음스쿨 베타" },
+];
+
+// ── 마일스톤: 저작권·도메인 ──
+const officialEvents = [
+  { x: "2025-09-11", y: 350, label: "넘즐 저작권 등록" },
+  { x: "2025-10-14", y: 555, label: "soosooland.com 획득" },
+  { x: "2025-08-19", y: 200, label: "트링클 등 저작권" },
+];
+
+// ── 플러그인: 꺾임 꼭지점 강조 + 마일스톤 라벨 ──
+const milestonePlugin = {
+  id: 'milestonePlugin',
+  afterDraw(chart) {
+    const ctx = chart.ctx;
+    const xScale = chart.scales.x;
+    const yScale = chart.scales.y;
+
+    // 사용자 꼭지점 (기울기 변화 큰 지점) 강조
+    const inflectionIndices = [1, 4, 8, 10, 15, 16]; // 눈에 띄는 변곡점
+    const ds = chart.data.datasets[0];
+    inflectionIndices.forEach(i => {
+      const pt = ds.data[i];
+      const px = xScale.getPixelForValue(new Date(pt.x).getTime());
+      const py = yScale.getPixelForValue(pt.y);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#a07850';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // 사용자 수 텍스트
+      ctx.save();
+      ctx.font = 'bold 11px system-ui';
+      ctx.fillStyle = '#6b4f2b';
+      ctx.textAlign = 'center';
+      ctx.fillText(pt.y.toLocaleString() + '명', px, py - 10);
+      ctx.restore();
+    });
+
+    // 출시 마일스톤 세로선 + 라벨
+    launchEvents.forEach(ev => {
+      const px = xScale.getPixelForValue(new Date(ev.x).getTime());
+      const chartArea = chart.chartArea;
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#e07b3966';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, chartArea.top);
+      ctx.lineTo(px, chartArea.bottom);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = '10px system-ui';
+      ctx.fillStyle = '#e07b39';
+      ctx.textAlign = 'left';
+      ctx.save();
+      ctx.translate(px + 3, chartArea.bottom - 4);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(ev.label, 0, 0);
+      ctx.restore();
+      ctx.restore();
+    });
+
+    // 공식 이벤트 세로선
+    officialEvents.forEach(ev => {
+      const px = xScale.getPixelForValue(new Date(ev.x).getTime());
+      const chartArea = chart.chartArea;
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#4a8c6f66';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, chartArea.top);
+      ctx.lineTo(px, chartArea.bottom);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+};
+
+// ── 차트 생성 ──
+const ctx = document.getElementById('growthCanvas').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  plugins: [milestonePlugin],
+  data: {
+    datasets: [{
+      label: '사용자 수',
+      data: userData,
+      borderColor: '#a07850',
+      backgroundColor: 'rgba(160,120,80,0.08)',
+      borderWidth: 2.5,
+      pointRadius: 3,
+      pointBackgroundColor: '#a07850',
+      tension: 0.1,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => `사용자 ${ctx.parsed.y.toLocaleString()}명`
+        }
+      }
+    },
+    scales: {
+      x: {
+        type: 'time',
+        time: {
+          unit: 'month',
+          displayFormats: { month: 'yy.MM' }
+        },
+        min: '2025-07-01',
+        max: '2026-05-01',
+        grid: { color: '#f0e8dc' },
+        ticks: { color: '#7a6c5b', font: { size: 11 } }
+      },
+      y: {
+        min: 0,
+        max: 2000,
+        grid: { color: '#f0e8dc' },
+        ticks: {
+          color: '#7a6c5b',
+          font: { size: 11 },
+          callback: v => v.toLocaleString()
+        }
+      }
+    }
+  }
+});
+</script>
+
+</body>
+</html>

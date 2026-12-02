@@ -1,0 +1,124 @@
+게임에서 블록 설정을 방지하는 코드는 여러 방법으로 구현할 수 있습니다. 구체적인 상황에 따라 다르지만, 일반적인 접근 방법들을 보여드리겠습니다:
+
+## 1. 조건부 블록 설정 방지
+
+```javascript
+// 블록 설정을 제어하는 플래그
+let canPlaceBlock = true;
+let isGamePaused = false;
+let playerHasPermission = true;
+
+function tryPlaceBlock(x, y, blockType) {
+    // 블록 설정이 불가능한 조건들
+    if (!canPlaceBlock || isGamePaused || !playerHasPermission) {
+        console.log("블록을 설정할 수 없습니다.");
+        return false;
+    }
+    
+    // 블록 설정 실행
+    placeBlock(x, y, blockType);
+    return true;
+}
+
+// 블록 설정 비활성화
+function disableBlockPlacement() {
+    canPlaceBlock = false;
+}
+
+// 블록 설정 활성화
+function enableBlockPlacement() {
+    canPlaceBlock = true;
+}
+```
+
+## 2. 특정 영역에서 블록 설정 방지
+
+```javascript
+// 보호된 영역 정의
+const protectedAreas = [
+    {x1: 0, y1: 0, x2: 10, y2: 10},  // 스폰 지역
+    {x1: 50, y1: 50, x2: 60, y2: 60} // 특별 구역
+];
+
+function isProtectedArea(x, y) {
+    return protectedAreas.some(area => 
+        x >= area.x1 && x <= area.x2 && 
+        y >= area.y1 && y <= area.y2
+    );
+}
+
+function tryPlaceBlock(x, y, blockType) {
+    if (isProtectedArea(x, y)) {
+        showMessage("이 영역에는 블록을 설치할 수 없습니다.");
+        return false;
+    }
+    
+    placeBlock(x, y, blockType);
+    return true;
+}
+```
+
+## 3. 게임 상태에 따른 블록 설정 제한
+
+```javascript
+const GameState = {
+    MENU: 'menu',
+    PLAYING: 'playing',
+    PAUSED: 'paused',
+    GAME_OVER: 'game_over'
+};
+
+let currentGameState = GameState.MENU;
+
+function handleBlockPlacement(x, y, blockType) {
+    // 게임 중이 아닐 때는 블록 설정 불가
+    if (currentGameState !== GameState.PLAYING) {
+        return false;
+    }
+    
+    // 추가 조건 체크
+    if (!hasEnoughResources(blockType)) {
+        showMessage("자원이 부족합니다.");
+        return false;
+    }
+    
+    placeBlock(x, y, blockType);
+    return true;
+}
+```
+
+## 4. 입력 이벤트 차단
+
+```javascript
+// 마우스/터치 입력 차단
+let blockInputDisabled = false;
+
+document.addEventListener('click', function(event) {
+    if (blockInputDisabled) {
+        event.preventDefault();
+        event.stopPropagation();
+        return false;
+    }
+    
+    // 정상적인 블록 설정 처리
+    handleBlockClick(event);
+});
+
+// 키보드 입력 차단
+document.addEventListener('keydown', function(event) {
+    if (blockInputDisabled && isBlockPlacementKey(event.key)) {
+        event.preventDefault();
+        return false;
+    }
+});
+
+function disableBlockInput() {
+    blockInputDisabled = true;
+}
+
+function enableBlockInput() {
+    blockInputDisabled = false;
+}
+```
+
+어떤 종류의 게임인지, 그리고 구체적으로 어떤 상황에서 블록 설정을 방지하고 싶은지 알려주시면 더 정확한 코드를 제안해드릴 수 있습니다!​​​​​​​​​​​​​​​​

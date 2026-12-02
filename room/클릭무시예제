@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>클릭 무시 예제</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            min-height: 100vh;
+        }
+
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    
+    .method {
+        margin: 30px 0;
+        padding: 20px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        background: #f9f9f9;
+    }
+    
+    .method h3 {
+        color: #333;
+        margin-top: 0;
+    }
+    
+    .demo-area {
+        padding: 15px;
+        margin: 10px 0;
+        border: 1px dashed #999;
+        text-align: center;
+        cursor: default;
+    }
+    
+    /* 방법 1: pointer-events로 클릭 무시 */
+    .no-pointer-events {
+        pointer-events: none;
+        background-color: #e8e8e8;
+        color: #666;
+    }
+    
+    /* 방법 2: user-select로 선택 방지 */
+    .no-select {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        background-color: #fff3cd;
+    }
+    
+    /* 방법 3: 오버레이로 클릭 차단 */
+    .overlay-container {
+        position: relative;
+        background-color: #d1ecf1;
+    }
+    
+    .click-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: transparent;
+        z-index: 10;
+    }
+    
+    /* 방법 4: 고정된 화면 (스크롤 방지) */
+    .fixed-viewport {
+        overflow: hidden;
+        height: 100px;
+        background-color: #f8d7da;
+    }
+    
+    .scrollable-content {
+        height: 200px;
+        background: linear-gradient(to bottom, #ff9999, #66b3ff);
+        padding: 20px;
+        color: white;
+        text-align: center;
+    }
+    
+    .toggle-btn {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 10px;
+    }
+    
+    .toggle-btn:hover {
+        background: #0056b3;
+    }
+    
+    .status {
+        font-weight: bold;
+        color: #28a745;
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <h1>화면 클릭 무시 및 고정 방법들</h1>
+
+```
+    <div class="method">
+        <h3>방법 1: CSS pointer-events: none</h3>
+        <p>클릭, 호버 등 모든 포인터 이벤트를 무시합니다.</p>
+        <div class="demo-area no-pointer-events">
+            <p>이 영역은 클릭해도 반응하지 않습니다.</p>
+            <button>클릭되지 않는 버튼</button>
+        </div>
+        <code>pointer-events: none;</code>
+    </div>
+    
+    <div class="method">
+        <h3>방법 2: CSS user-select: none</h3>
+        <p>텍스트 선택을 방지합니다.</p>
+        <div class="demo-area no-select">
+            <p>이 텍스트는 드래그해도 선택되지 않습니다.</p>
+            <p>마우스로 드래그해보세요!</p>
+        </div>
+        <code>user-select: none;</code>
+    </div>
+    
+    <div class="method">
+        <h3>방법 3: 투명 오버레이</h3>
+        <p>투명한 div로 클릭을 차단합니다.</p>
+        <div class="demo-area overlay-container">
+            <div class="click-overlay"></div>
+            <p>오버레이로 보호된 영역</p>
+            <button>클릭이 차단된 버튼</button>
+        </div>
+    </div>
+    
+    <div class="method">
+        <h3>방법 4: JavaScript로 이벤트 차단</h3>
+        <div class="demo-area" id="js-blocked">
+            <p>JavaScript로 클릭이 차단된 영역</p>
+            <button>이벤트가 차단된 버튼</button>
+        </div>
+    </div>
+    
+    <div class="method">
+        <h3>방법 5: 스크롤 고정 (화면 움직임 방지)</h3>
+        <button class="toggle-btn" onclick="toggleScroll()">스크롤 잠금 토글</button>
+        <span class="status" id="scroll-status">스크롤 활성화됨</span>
+        <div class="demo-area fixed-viewport" id="viewport">
+            <div class="scrollable-content">
+                <p>스크롤할 수 있는 긴 내용입니다.</p>
+                <p>스크롤이 잠기면 이 내용을 볼 수 없습니다.</p>
+                <p>더 많은 내용...</p>
+                <p>아래로 스크롤해보세요!</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="method">
+        <h3>방법 6: 전체 페이지 클릭 차단</h3>
+        <button class="toggle-btn" onclick="togglePageClick()">페이지 클릭 차단 토글</button>
+        <span class="status" id="click-status">클릭 활성화됨</span>
+        <p>페이지 전체의 클릭을 차단하거나 허용할 수 있습니다.</p>
+    </div>
+</div>
+
+<script>
+    // 방법 4: JavaScript로 특정 영역의 클릭 차단
+    document.getElementById('js-blocked').addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('클릭이 차단되었습니다.');
+    });
+    
+    // 방법 5: 스크롤 잠금/해제
+    let scrollLocked = false;
+    
+    function toggleScroll() {
+        const body = document.body;
+        const status = document.getElementById('scroll-status');
+        
+        if (scrollLocked) {
+            // 스크롤 활성화
+            body.style.overflow = '';
+            body.style.position = '';
+            body.style.width = '';
+            status.textContent = '스크롤 활성화됨';
+            status.style.color = '#28a745';
+            scrollLocked = false;
+        } else {
+            // 스크롤 비활성화
+            body.style.overflow = 'hidden';
+            body.style.position = 'fixed';
+            body.style.width = '100%';
+            status.textContent = '스크롤 잠김';
+            status.style.color = '#dc3545';
+            scrollLocked = true;
+        }
+    }
+    
+    // 방법 6: 전체 페이지 클릭 차단
+    let clickBlocked = false;
+    
+    function togglePageClick() {
+        const status = document.getElementById('click-status');
+        
+        if (clickBlocked) {
+            // 클릭 활성화
+            document.removeEventListener('click', blockAllClicks, true);
+            status.textContent = '클릭 활성화됨';
+            status.style.color = '#28a745';
+            clickBlocked = false;
+        } else {
+            // 클릭 차단
+            document.addEventListener('click', blockAllClicks, true);
+            status.textContent = '클릭 차단됨';
+            status.style.color = '#dc3545';
+            clickBlocked = true;
+        }
+    }
+    
+    function blockAllClicks(e) {
+        // 토글 버튼은 예외로 허용
+        if (e.target.classList.contains('toggle-btn')) {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('모든 클릭이 차단되었습니다.');
+    }
+    
+    // 키보드 이벤트도 차단하는 함수 (필요시 사용)
+    function blockKeyboard(e) {
+        e.preventDefault();
+        return false;
+    }
+    
+    // 컨텍스트 메뉴(우클릭) 차단
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+    });
+    
+    // 드래그 차단
+    document.addEventListener('dragstart', function(e) {
+        e.preventDefault();
+    });
+</script>
+```
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수수랜드 버튼</title>
+  <style>
+    
+    body { margin:0; font-family:system-ui, sans-serif; display:flex; justify-content:center; }
+
+    .credits{
+      margin:50px 16px;
+      font-size:0.9em;
+      color:#A65A5A;
+      background:#FFE8CD;
+      padding:20px;
+      border-radius:10px;
+      width:400px;               /* 수수님이 줄인 폭 유지 */
+    }
+
+    .button-container{
+      display:flex;
+      gap:10px;                  /* 버튼 사이 간격 */
+      flex-wrap:wrap;            /* 화면 좁으면 자동 줄바꿈 */
+    }
+
+    .button-container button{
+      background:#2e8b8b; 
+      color:#fff;
+      font-weight:800;
+      padding:12px 20px;
+      border:none;
+      border-radius:8px;
+      font-size:20px;
+      line-height:1.25;
+      cursor:pointer;
+      white-space:normal;        /* 텍스트 자동 줄바꿈 허용 */
+      width:350px;               /* 현재 폭 유지 */
+    }
+
+    /* 살짝만 디테일 추가 (선택) */
+    .button-container button:hover{ filter:brightness(0.95); }
+    .button-container button:active{ transform:translateY(1px); }
+  </style>
+</head>
+<body>
+  <div class="credits">
+    <div class="button-container">
+      <button onclick="location.href='https://soosoohan.github.io/soosooland/'">재미있게 공부하는 수수랜드
+Soosooland - Learn with Fun
+      </button>
+
+       </div>
+    <p>. © 2025 Soosoo Han. All rights reserved.</p>
+  </div>
+</body>
+</html>

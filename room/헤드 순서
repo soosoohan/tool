@@ -1,0 +1,13 @@
+
+```
+1. charset (가장 먼저)
+2. viewport
+3. title
+4. meta tags (SEO)
+5. Open Graph
+6. canonical link
+7. CSS 파일
+8. JSON-LD structured data
+9. JavaScript 파일
+10. inline style
+```

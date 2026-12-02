@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게임 전체화면 라이브러리</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+
+
+    .container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .method {
+        background: #f8f9fa;
+        padding: 25px;
+        margin: 20px 0;
+        border-radius: 8px;
+        border-left: 4px solid #007bff;
+    }
+    
+    .method h3 {
+        color: #007bff;
+        margin-top: 0;
+    }
+    
+    .pros-cons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin: 15px 0;
+    }
+    
+    .pros, .cons {
+        padding: 15px;
+        border-radius: 5px;
+    }
+    
+    .pros {
+        background: #d4edda;
+        border-left: 3px solid #28a745;
+    }
+    
+    .cons {
+        background: #f8d7da;
+        border-left: 3px solid #dc3545;
+    }
+    
+    .code-example {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 20px;
+        border-radius: 5px;
+        overflow-x: auto;
+        margin: 15px 0;
+    }
+    
+    .demo-game {
+        width: 100%;
+        height: 300px;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        position: relative;
+        margin: 20px 0;
+    }
+    
+    .demo-btn {
+        background: rgba(255,255,255,0.2);
+        border: 2px solid rgba(255,255,255,0.3);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+    }
+    
+    .download-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        margin: 10px 5px;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .download-btn:hover {
+        background: #218838;
+    }
+    
+    .highlight {
+        background: #fff3cd;
+        padding: 15px;
+        border-radius: 5px;
+        border-left: 4px solid #ffc107;
+        margin: 15px 0;
+    }
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 게임 전체화면 라이브러리</h1>
+        <p>모든 게임에서 재사용할 수 있는 전체화면 시스템을 만들어보세요!</p>
+
+
+    <div class="highlight">
+        <strong>💡 추천:</strong> 개별적으로 모든 게임에 코드를 넣는 것보다, 
+        <strong>재사용 가능한 라이브러리</strong>를 만드는 것이 훨씬 효율적입니다!
+    </div>
+
+    <div class="method">
+        <h3>방법 1: 단일 라이브러리 파일 (추천! ⭐)</h3>
+        <p>한 번만 만들고 모든 게임에서 불러와 사용</p>
+        
+        <div class="pros-cons">
+            <div class="pros">
+                <h4>👍 장점</h4>
+                <ul>
+                    <li>코드 중복 없음</li>
+                    <li>유지보수 쉬움</li>
+                    <li>일관된 UI/UX</li>
+                    <li>파일 크기 작음</li>
+                </ul>
+            </div>
+            <div class="cons">
+                <h4>👎 단점</h4>
+                <ul>
+                    <li>초기 설정 필요</li>
+                    <li>라이브러리 파일 관리</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="code-example">
+
+
+<!-- game-fullscreen.js -->
+
+class GameFullscreen {
+constructor(containerId) {
+this.container = document.getElementById(containerId);
+this.isFullscreen = false;
+this.init();
+}
+
+init() {
+    this.createButton();
+    this.addEventListeners();
+}
+
+createButton() {
+    const btn = document.createElement('button');
+    btn.textContent = '🔳 전체화면';
+    btn.className = 'fullscreen-btn';
+    btn.onclick = () => this.toggle();
+    this.container.appendChild(btn);
+}
+
+toggle() {
+    if (!this.isFullscreen) {
+        this.enter();
+    } else {
+        this.exit();
+    }
+}
+
+enter() {
+    if (this.container.requestFullscreen) {
+        this.container.requestFullscreen();
+    }
+    // 다른 브라우저 지원...
+}
+
+exit() {
+    if (document.exitFullscreen) {
+        document.exitFullscreen();
+    }
+}
+
+addEventListeners() {
+    document.addEventListener('fullscreenchange', () => {
+        this.isFullscreen = !!document.fullscreenElement;
+        this.updateButton();
+    });
+}
+
+updateButton() {
+    const btn = this.container.querySelector('.fullscreen-btn');
+    btn.textContent = this.isFullscreen ? '🔲 창모드' : '🔳 전체화면';
+}
+
+
+}
+
+// 사용법:
+// const fullscreen = new GameFullscreen(‘gameContainer’);
+</div>
+</div>
+
+    <div class="method">
+        <h3>방법 2: 게임 템플릿</h3>
+        <p>전체화면 기능이 포함된 HTML 템플릿 만들기</p>
+        
+        <div class="pros-cons">
+            <div class="pros">
+                <h4>👍 장점</h4>
+                <ul>
+                    <li>빠른 게임 제작</li>
+                    <li>표준화된 구조</li>
+                    <li>외부 파일 불필요</li>
+                </ul>
+            </div>
+            <div class="cons">
+                <h4>👎 단점</h4>
+                <ul>
+                    <li>코드 중복</li>
+                    <li>수정시 모든 파일 변경</li>
+                    <li>파일 크기 증가</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="method">
+        <h3>방법 3: 게임 런처/포털</h3>
+        <p>모든 게임을 한 곳에서 관리하는 시스템</p>
+        
+        <div class="pros-cons">
+            <div class="pros">
+                <h4>👍 장점</h4>
+                <ul>
+                    <li>중앙 집중 관리</li>
+                    <li>사용자 편의성</li>
+                    <li>게임 간 이동 쉬움</li>
+                </ul>
+            </div>
+            <div class="cons">
+                <h4>👎 단점</h4>
+                <ul>
+                    <li>복잡한 구조</li>
+                    <li>개별 게임 실행 불가</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <h2>🎯 실제 사용 예제</h2>
+    <div class="demo-game" id="demoGame">
+        <div>
+            <h3>데모 게임</h3>
+            <button class="demo-btn" onclick="demoFullscreen()">전체화면 테스트</button>
+        </div>
+    </div>
+
+    <h2>📁 파일 구조 추천</h2>
+    <div class="code-example">
+
+
+my-games/
+├── libs/
+│   ├── game-fullscreen.js    ← 재사용 라이브러리
+│   ├── game-utils.js         ← 기타 공통 기능들
+│   └── game-styles.css       ← 공통 스타일
+├── games/
+│   ├── snake/
+│   │   └── index.html        ← 라이브러리 import
+│   ├── tetris/
+│   │   └── index.html        ← 라이브러리 import
+│   └── pong/
+│       └── index.html        ← 라이브러리 import
+└── index.html                ← 게임 런처 (선택사항)
+</div>
+
+
+    <h2>🚀 사용법</h2>
+    <div class="code-example">
+
+<!– 각 게임의 HTML에서 –>
+<script src=”../libs/game-fullscreen.js”></script>
+<script>
+// 게임 로드 후
+const fullscreen = new GameFullscreen(‘gameContainer’);
+</script>
+</div>
+
+
+    <div class="highlight">
+        <strong>🎯 결론:</strong> 
+        <br>• <strong>게임이 5개 미만</strong>이면 → 개별적으로 넣어도 OK
+        <br>• <strong>게임이 5개 이상</strong>이면 → 라이브러리 만들기 추천!
+        <br>• <strong>지속적으로 게임 제작</strong>한다면 → 무조건 라이브러리!
+    </div>
+
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="#" class="download-btn" onclick="downloadLibrary()">
+            📥 라이브러리 다운로드
+        </a>
+        <a href="#" class="download-btn" onclick="downloadTemplate()" style="background: #17a2b8;">
+            📄 템플릿 다운로드  
+        </a>
+    </div>
+</div>
+
+<script>
+    // 데모 전체화면 기능
+    function demoFullscreen() {
+        const demoGame = document.getElementById('demoGame');
+        
+        if (demoGame.requestFullscreen) {
+            demoGame.requestFullscreen();
+        } else if (demoGame.webkitRequestFullscreen) {
+            demoGame.webkitRequestFullscreen();
+        }
+    }
+
+    // 라이브러리 다운로드 (실제로는 파일 생성)
+    function downloadLibrary() {
+        const content = `class GameFullscreen {
+constructor(containerId) {
+    this.container = document.getElementById(containerId);
+    this.isFullscreen = false;
+    this.init();
+}
+
+init() {
+    this.createButton();
+    this.addEventListeners();
+    this.addStyles();
+}
+
+createButton() {
+    const btn = document.createElement('button');
+    btn.textContent = '🔳 전체화면';
+    btn.className = 'game-fullscreen-btn';
+    btn.onclick = () => this.toggle();
+    
+    // 위치 설정
+    btn.style.position = 'absolute';
+    btn.style.top = '20px';
+    btn.style.right = '20px';
+    btn.style.zIndex = '1000';
+    
+    this.container.appendChild(btn);
+    this.button = btn;
+}
+
+addStyles() {
+    const style = document.createElement('style');
+    style.textContent = \`
+        .game-fullscreen-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .game-fullscreen-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+    \`;
+    document.head.appendChild(style);
+}
+
+toggle() {
+    if (!this.isFullscreen) {
+        this.enter();
+    } else {
+        this.exit();
+    }
+}
+
+enter() {
+    const element = this.container;
+    if (element.requestFullscreen) {
+        element.requestFullscreen();
+    } else if (element.webkitRequestFullscreen) {
+        element.webkitRequestFullscreen();
+    } else if (element.mozRequestFullScreen) {
+        element.mozRequestFullScreen();
+    } else if (element.msRequestFullscreen) {
+        element.msRequestFullscreen();
+    }
+}
+
+exit() {
+    if (document.exitFullscreen) {
+        document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+    } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+    } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+    }
+}
+
+addEventListeners() {
+    const events = ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'];
+    
+    events.forEach(event => {
+        document.addEventListener(event, () => {
+            this.isFullscreen = !!(document.fullscreenElement || 
+                                document.webkitFullscreenElement || 
+                                document.mozFullScreenElement || 
+                                document.msFullscreenElement);
+            this.updateButton();
+        });
+    });
+    
+    // F11 키 지원
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'F11') {
+            e.preventDefault();
+            this.toggle();
+        }
+    });
+}
+
+updateButton() {
+    if (this.button) {
+        this.button.textContent = this.isFullscreen ? '🔲 창모드' : '🔳 전체화면';
+    }
+}
+
+
+}`;
+
+
+        downloadFile('game-fullscreen.js', content);
+    }
+
+    function downloadTemplate() {
+        const content = `<!DOCTYPE html>
+
+
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>게임 템플릿</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+    body {
+        background: #000;
+        color: white;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+        touch-action: none;
+    }
+    
+    .game-container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        background: linear-gradient(45deg, #1a1a2e, #16213e);
+    }
+    
+    /* 여기에 게임 스타일 추가 */
+</style>
+
+
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <!-- 여기에 게임 요소들 추가 -->
+        <h1 style="text-align: center; padding-top: 50vh;">게임을 만들어보세요!</h1>
+    </div>
+
+
+<script src="../libs/game-fullscreen.js"></script>
+<script>
+    // 전체화면 기능 추가
+    const fullscreen = new GameFullscreen('gameContainer');
+    
+    // 여기에 게임 로직 추가
+    console.log('게임 시작!');
+</script>
+
+
+</body>
+</html>`;
+
+        downloadFile('game-template.html', content);
+    }
+
+    function downloadFile(filename, content) {
+        const blob = new Blob([content], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+</script>
+
+
+</body>
+</html>

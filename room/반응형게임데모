@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>반응형 게임 데모</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+    body {
+        background: #1a1a2e;
+        color: white;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+    }
+    
+    .game-container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    .game-header {
+        background: rgba(0,0,0,0.3);
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        backdrop-filter: blur(10px);
+        z-index: 100;
+    }
+    
+    .game-info {
+        display: flex;
+        gap: 20px;
+        font-size: 14px;
+    }
+    
+    .resize-info {
+        background: rgba(255,255,255,0.1);
+        padding: 8px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+    
+    .game-screen {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .game-world {
+        position: relative;
+        background: rgba(255,255,255,0.1);
+        border: 2px solid rgba(255,255,255,0.2);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        min-width: 300px;
+        min-height: 200px;
+    }
+    
+    .player {
+        width: 30px;
+        height: 30px;
+        background: #00ff88;
+        border-radius: 50%;
+        position: absolute;
+        box-shadow: 0 0 20px #00ff88;
+        transition: all 0.1s ease;
+        z-index: 10;
+    }
+    
+    .enemy {
+        width: 20px;
+        height: 20px;
+        background: #ff0040;
+        border-radius: 50%;
+        position: absolute;
+        box-shadow: 0 0 15px #ff0040;
+        animation: float 2s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .collectible {
+        width: 15px;
+        height: 15px;
+        background: #ffd700;
+        border-radius: 50%;
+        position: absolute;
+        box-shadow: 0 0 10px #ffd700;
+        animation: sparkle 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes sparkle {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.2); opacity: 0.8; }
+    }
+    
+    .controls {
+        background: rgba(0,0,0,0.3);
+        padding: 10px 20px;
+        text-align: center;
+        font-size: 12px;
+        backdrop-filter: blur(10px);
+    }
+    
+    .size-controls {
+        position: absolute;
+        top: 70px;
+        right: 20px;
+        background: rgba(0,0,0,0.5);
+        padding: 15px;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+        z-index: 200;
+    }
+    
+    .size-btn {
+        background: rgba(255,255,255,0.2);
+        border: 1px solid rgba(255,255,255,0.3);
+        color: white;
+        padding: 8px 15px;
+        margin: 2px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.3s ease;
+    }
+    
+    .size-btn:hover {
+        background: rgba(255,255,255,0.3);
+    }
+    
+    .game-stats {
+        position: absolute;
+        top: 70px;
+        left: 20px;
+        background: rgba(0,0,0,0.5);
+        padding: 15px;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+        font-size: 12px;
+        z-index: 200;
+    }
+    
+    /* 반응형 조절 */
+    @media (max-width: 768px) {
+        .game-header {
+            padding: 10px 15px;
+            font-size: 12px;
+        }
+        
+        .game-info {
+            gap: 10px;
+        }
+        
+        .player {
+            width: 25px;
+            height: 25px;
+        }
+        
+        .enemy {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .size-controls, .game-stats {
+            position: relative;
+            top: auto;
+            left: auto;
+            right: auto;
+            margin: 10px;
+            display: inline-block;
+        }
+    }
+    
+    @media (max-height: 500px) {
+        .game-header {
+            padding: 8px 15px;
+        }
+        
+        .controls {
+            padding: 5px 15px;
+            font-size: 10px;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="game-header">
+            <div class="game-info">
+                <div>🎮 반응형 게임</div>
+                <div>점수: <span id="score">0</span></div>
+                <div>생명: <span id="lives">❤️❤️❤️</span></div>
+            </div>
+            <div class="resize-info" id="sizeInfo">
+                창 크기: 로딩 중...
+            </div>
+        </div>
+
+```
+    <div class="game-screen">
+        <div class="game-world" id="gameWorld">
+            <div class="player" id="player"></div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        🖱️ 마우스로 플레이어 이동 | 📐 창 크기를 바꿔보세요! | ⚡ 게임이 자동으로 조절됩니다
+    </div>
+    
+    <div class="size-controls">
+        <div style="margin-bottom: 10px; font-weight: bold;">창 크기 테스트</div>
+        <button class="size-btn" onclick="resizeWindow(800, 600)">800×600</button>
+        <button class="size-btn" onclick="resizeWindow(1200, 800)">1200×800</button>
+        <button class="size-btn" onclick="resizeWindow(400, 300)">400×300</button>
+        <br>
+        <button class="size-btn" onclick="toggleFullscreen()">전체화면</button>
+        <button class="size-btn" onclick="simulateMobile()">모바일 크기</button>
+    </div>
+    
+    <div class="game-stats" id="gameStats">
+        <div><strong>실시간 정보:</strong></div>
+        <div>창 너비: <span id="windowWidth">-</span>px</div>
+        <div>창 높이: <span id="windowHeight">-</span>px</div>
+        <div>게임 영역: <span id="gameArea">-</span></div>
+        <div>플레이어 위치: <span id="playerPos">-</span></div>
+        <div>적 수: <span id="enemyCount">0</span></div>
+    </div>
+</div>
+
+<script>
+    class ResponsiveGame {
+        constructor() {
+            this.container = document.getElementById('gameContainer');
+            this.gameWorld = document.getElementById('gameWorld');
+            this.player = document.getElementById('player');
+            
+            this.score = 0;
+            this.enemies = [];
+            this.collectibles = [];
+            this.gameWidth = 0;
+            this.gameHeight = 0;
+            this.playerX = 0;
+            this.playerY = 0;
+            
+            this.init();
+        }
+        
+        init() {
+            this.updateGameSize();
+            this.setupEventListeners();
+            this.startGameLoop();
+            this.updateUI();
+        }
+        
+        // 게임 크기 업데이트 (핵심 기능!)
+        updateGameSize() {
+            const container = this.container.getBoundingClientRect();
+            const header = document.querySelector('.game-header').offsetHeight;
+            const controls = document.querySelector('.controls').offsetHeight;
+            
+            // 사용 가능한 화면 크기 계산
+            const availableHeight = container.height - header - controls - 40; // 여백
+            const availableWidth = container.width - 40; // 여백
+            
+            // 게임 월드 크기 조절
+            this.gameWidth = Math.max(300, Math.min(availableWidth, 1000));
+            this.gameHeight = Math.max(200, Math.min(availableHeight, 600));
+            
+            this.gameWorld.style.width = this.gameWidth + 'px';
+            this.gameWorld.style.height = this.gameHeight + 'px';
+            
+            // 플레이어 위치 조절 (비율 유지)
+            this.playerX = Math.min(this.playerX, this.gameWidth - 30);
+            this.playerY = Math.min(this.playerY, this.gameHeight - 30);
+            
+            this.updatePlayerPosition();
+            this.repositionEnemies();
+            
+            console.log(`게임 크기 업데이트: ${this.gameWidth}×${this.gameHeight}`);
+        }
+        
+        // 이벤트 리스너 설정
+        setupEventListeners() {
+            // 창 크기 변경 감지
+            window.addEventListener('resize', () => {
+                this.updateGameSize();
+                this.updateUI();
+            });
+            
+            // 화면 회전 감지 (모바일)
+            window.addEventListener('orientationchange', () => {
+                setTimeout(() => {
+                    this.updateGameSize();
+                    this.updateUI();
+                }, 100);
+            });
+            
+            // 마우스 이동으로 플레이어 제어
+            this.gameWorld.addEventListener('mousemove', (e) => {
+                const rect = this.gameWorld.getBoundingClientRect();
+                this.playerX = e.clientX - rect.left - 15; // 플레이어 중심
+                this.playerY = e.clientY - rect.top - 15;
+                
+                // 경계 체크
+                this.playerX = Math.max(0, Math.min(this.playerX, this.gameWidth - 30));
+                this.playerY = Math.max(0, Math.min(this.playerY, this.gameHeight - 30));
+                
+                this.updatePlayerPosition();
+            });
+            
+            // 터치 지원 (모바일)
+            this.gameWorld.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const rect = this.gameWorld.getBoundingClientRect();
+                const touch = e.touches[0];
+                this.playerX = touch.clientX - rect.left - 15;
+                this.playerY = touch.clientY - rect.top - 15;
+                
+                this.playerX = Math.max(0, Math.min(this.playerX, this.gameWidth - 30));
+                this.playerY = Math.max(0, Math.min(this.playerY, this.gameHeight - 30));
+                
+                this.updatePlayerPosition();
+            });
+        }
+        
+        updatePlayerPosition() {
+            this.player.style.left = this.playerX + 'px';
+            this.player.style.top = this.playerY + 'px';
+        }
+        
+        // 적들의 위치 재조정
+        repositionEnemies() {
+            this.enemies.forEach(enemy => {
+                const x = parseFloat(enemy.style.left);
+                const y = parseFloat(enemy.style.top);
+                
+                // 화면 밖으로 나간 적들 위치 조정
+                if (x > this.gameWidth - 20) {
+                    enemy.style.left = (this.gameWidth - 20) + 'px';
+                }
+                if (y > this.gameHeight - 20) {
+                    enemy.style.top = (this.gameHeight - 20) + 'px';
+                }
+            });
+        }
+        
+        // 적 생성
+        createEnemy() {
+            const enemy = document.createElement('div');
+            enemy.className = 'enemy';
+            enemy.style.left = Math.random() * (this.gameWidth - 20) + 'px';
+            enemy.style.top = Math.random() * (this.gameHeight - 20) + 'px';
+            
+            this.gameWorld.appendChild(enemy);
+            this.enemies.push(enemy);
+            
+            // 5초 후 제거
+            setTimeout(() => {
+                if (enemy.parentNode) {
+                    enemy.parentNode.removeChild(enemy);
+                    const index = this.enemies.indexOf(enemy);
+                    if (index > -1) this.enemies.splice(index, 1);
+                }
+            }, 5000);
+        }
+        
+        // 수집 아이템 생성
+        createCollectible() {
+            const collectible = document.createElement('div');
+            collectible.className = 'collectible';
+            collectible.style.left = Math.random() * (this.gameWidth - 15) + 'px';
+            collectible.style.top = Math.random() * (this.gameHeight - 15) + 'px';
+            
+            this.gameWorld.appendChild(collectible);
+            this.collectibles.push(collectible);
+            
+            // 클릭/터치로 수집
+            collectible.addEventListener('click', () => {
+                this.score += 10;
+                collectible.remove();
+                const index = this.collectibles.indexOf(collectible);
+                if (index > -1) this.collectibles.splice(index, 1);
+                this.updateUI();
+            });
+        }
+        
+        // UI 업데이트
+        updateUI() {
+            document.getElementById('score').textContent = this.score;
+            document.getElementById('sizeInfo').textContent = 
+                `창 크기: ${window.innerWidth}×${window.innerHeight}`;
+            
+            document.getElementById('windowWidth').textContent = window.innerWidth;
+            document.getElementById('windowHeight').textContent = window.innerHeight;
+            document.getElementById('gameArea').textContent = `${this.gameWidth}×${this.gameHeight}`;
+            document.getElementById('playerPos').textContent = `${Math.round(this.playerX)}, ${Math.round(this.playerY)}`;
+            document.getElementById('enemyCount').textContent = this.enemies.length;
+        }
+        
+        // 게임 루프
+        startGameLoop() {
+            // 적 생성
+            setInterval(() => {
+                if (this.enemies.length < 5) {
+                    this.createEnemy();
+                }
+            }, 2000);
+            
+            // 수집 아이템 생성
+            setInterval(() => {
+                if (this.collectibles.length < 3) {
+                    this.createCollectible();
+                }
+            }, 3000);
+            
+            // UI 업데이트
+            setInterval(() => {
+                this.updateUI();
+            }, 100);
+        }
+    }
+    
+    // 창 크기 테스트 함수들
+    function resizeWindow(width, height) {
+        // 브라우저에서는 window.resizeTo()가 제한적이지만 시뮬레이션
+        const container = document.getElementById('gameContainer');
+        container.style.width = width + 'px';
+        container.style.height = height + 'px';
+        container.style.margin = '20px auto';
+        container.style.border = '2px solid #fff';
+        
+        // 잠시 후 원래대로
+        setTimeout(() => {
+            container.style.width = '100vw';
+            container.style.height = '100vh';
+            container.style.margin = '0';
+            container.style.border = 'none';
+        }, 3000);
+    }
+    
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            document.exitFullscreen();
+        }
+    }
+    
+    function simulateMobile() {
+        const container = document.getElementById('gameContainer');
+        container.style.width = '375px';
+        container.style.height = '667px';
+        container.style.margin = '20px auto';
+        container.style.border = '2px solid #fff';
+        
+        setTimeout(() => {
+            container.style.width = '100vw';
+            container.style.height = '100vh';
+            container.style.margin = '0';
+            container.style.border = 'none';
+        }, 5000);
+    }
+    
+    // 게임 시작
+    const game = new ResponsiveGame();
+    
+    // 초기 플레이어 위치 설정
+    setTimeout(() => {
+        game.playerX = game.gameWidth / 2 - 15;
+        game.playerY = game.gameHeight / 2 - 15;
+        game.updatePlayerPosition();
+    }, 100);
+</script>
+```
+
+</body>
+</html>
