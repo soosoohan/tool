@@ -37,13 +37,68 @@
 </style>
 </head>
 <body>
+
   <div class="banner">
     <img src="https://soosooland.com/images/omok.jpeg" alt="">
     <div class="title">
-      <div class="ko">오목 komoku</div>
+      <div class="ko">오목 Gomoku</div>
       <div class="en">Five in a row</div>
     </div>
-    <img src="https://soosooland.com/omok/omok52.png" alt="">
+    <img src="https://soosooland.com/tool/omok/omok3.png" alt="">
   </div>
+
+<button id="save">PNG 만들기</button>
+<div id="result"></div>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+<script>
+async function toDataURL(src) {
+  const res = await fetch(src, { cache: 'no-cache' });
+  const blob = await res.blob();
+  return new Promise(r => {
+    const fr = new FileReader();
+    fr.onload = () => r(fr.result);
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function getFontCSS() {
+  const css = await (await fetch(
+    'https://fonts.googleapis.com/css2?family=Jua&display=swap'
+  )).text();
+  const urls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]);
+  let out = css;
+  for (const u of urls) {
+    out = out.split(u).join(await toDataURL(u));
+  }
+  return out;
+}
+
+document.getElementById('save').onclick = async () => {
+  const node = document.querySelector('.banner');
+  const oldBg = node.style.background;
+  try {
+    await document.fonts.ready;
+    await new Promise(r => setTimeout(r, 300));
+
+    const fontEmbedCSS = await getFontCSS();
+    const opts = {
+      pixelRatio: 1200 / node.offsetWidth,
+      fontEmbedCSS: fontEmbedCSS
+    };
+
+    await htmlToImage.toPng(node, opts); // 연습용 (결과는 버림)
+    const url = await htmlToImage.toPng(node, opts); // 진짜 결과
+
+    document.getElementById('result').innerHTML =
+      '<p>그림을 꾹 눌러서 "사진에 추가"를 선택하세요</p><img src="' + url + '" style="width:100%;max-width:1200px">';
+  } catch (e) {
+    alert('오류: ' + (e && e.message ? e.message : e));
+  } finally {
+    node.style.background = oldBg;
+  }
+};
+</script>
+
+
 </body>
 </html>
